@@ -6,13 +6,16 @@ import type { OverlaySettings } from "./OverlayControls";
 import type { SplitSettings } from "./SplitControls";
 import type { BlendMode } from "./BlendModeSelector";
 import type { ImageTransparency } from "./TransparencyControls";
+import type { CanvasSettingsData } from "./CanvasSettings";
+import type { VisualEffectsData } from "./VisualEffects";
+import type { ImageTransformData } from "./ImageTransform";
 
 interface CanvasProps {
   images: UploadedImage[];
   layout: LayoutType;
-  canvasWidth?: number;
-  canvasHeight?: number;
-  margin?: number;
+  canvasSettings: CanvasSettingsData;
+  visualEffects: VisualEffectsData;
+  imageTransforms: ImageTransformData[];
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
   blendMode?: BlendMode;
@@ -22,9 +25,9 @@ interface CanvasProps {
 export default function Canvas({
   images,
   layout,
-  canvasWidth = 1200,
-  canvasHeight = 800,
-  margin = 0,
+  canvasSettings,
+  visualEffects,
+  imageTransforms,
   overlaySettings,
   splitSettings,
   blendMode = "normal",
@@ -40,12 +43,12 @@ export default function Canvas({
     if (!ctx) return;
 
     // Set canvas size
-    canvas.width = canvasWidth;
-    canvas.height = canvasHeight;
+    canvas.width = canvasSettings.width;
+    canvas.height = canvasSettings.height;
 
-    // Clear canvas
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    // Clear canvas with background color
+    ctx.fillStyle = canvasSettings.backgroundColor;
+    ctx.fillRect(0, 0, canvasSettings.width, canvasSettings.height);
 
     // Load and draw images
     const loadImages = async () => {
@@ -64,9 +67,10 @@ export default function Canvas({
         ctx,
         imageElements,
         layout,
-        canvasWidth,
-        canvasHeight,
-        margin,
+        canvasSettings.width,
+        canvasSettings.height,
+        visualEffects,
+        imageTransforms,
         overlaySettings,
         splitSettings,
         blendMode,
@@ -75,7 +79,7 @@ export default function Canvas({
     };
 
     loadImages();
-  }, [images, layout, canvasWidth, canvasHeight, margin, overlaySettings, splitSettings, blendMode, transparencies]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, overlaySettings, splitSettings, blendMode, transparencies]);
 
   if (images.length === 0) {
     return (
@@ -130,7 +134,23 @@ function getImageOpacity(
   return transparency ? transparency.opacity : 1;
 }
 
-// Helper function to draw image with blend mode and transparency
+// Helper to get transform for an image
+function getImageTransform(
+  imageIndex: number,
+  transforms: ImageTransformData[]
+): ImageTransformData {
+  const existing = transforms.find((t) => t.imageIndex === imageIndex);
+  return (
+    existing || {
+      imageIndex,
+      rotation: 0,
+      flipHorizontal: false,
+      flipVertical: false,
+    }
+  );
+}
+
+// Helper function to draw image with blend mode, transparency, effects, and transforms
 function drawImageWithEffects(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -140,12 +160,68 @@ function drawImageWithEffects(
   height: number,
   imageIndex: number,
   blendMode: BlendMode,
-  transparencies: ImageTransparency[]
+  transparencies: ImageTransparency[],
+  visualEffects: VisualEffectsData,
+  imageTransforms: ImageTransformData[]
 ) {
+  const transform = getImageTransform(imageIndex, imageTransforms);
+
   ctx.save();
+  
+  // Apply blend mode and opacity
   ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
   ctx.globalAlpha = getImageOpacity(imageIndex, transparencies);
-  ctx.drawImage(img, x, y, width, height);
+
+  // Apply shadow
+  if (visualEffects.shadowBlur > 0) {
+    ctx.shadowColor = visualEffects.shadowColor;
+    ctx.shadowBlur = visualEffects.shadowBlur;
+    ctx.shadowOffsetX = visualEffects.shadowOffsetX;
+    ctx.shadowOffsetY = visualEffects.shadowOffsetY;
+  }
+
+  // Apply transformations
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
+  
+  ctx.translate(centerX, centerY);
+  ctx.rotate((transform.rotation * Math.PI) / 180);
+  ctx.scale(
+    transform.flipHorizontal ? -1 : 1,
+    transform.flipVertical ? -1 : 1
+  );
+
+  // Draw with border and corner radius
+  if (visualEffects.cornerRadius > 0 || visualEffects.borderWidth > 0) {
+    const radius = visualEffects.cornerRadius;
+    const borderWidth = visualEffects.borderWidth;
+
+    // Draw rounded rectangle path
+    ctx.beginPath();
+    ctx.moveTo(-width / 2 + radius, -height / 2);
+    ctx.lineTo(width / 2 - radius, -height / 2);
+    ctx.arcTo(width / 2, -height / 2, width / 2, -height / 2 + radius, radius);
+    ctx.lineTo(width / 2, height / 2 - radius);
+    ctx.arcTo(width / 2, height / 2, width / 2 - radius, height / 2, radius);
+    ctx.lineTo(-width / 2 + radius, height / 2);
+    ctx.arcTo(-width / 2, height / 2, -width / 2, height / 2 - radius, radius);
+    ctx.lineTo(-width / 2, -height / 2 + radius);
+    ctx.arcTo(-width / 2, -height / 2, -width / 2 + radius, -height / 2, radius);
+    ctx.closePath();
+    
+    ctx.clip();
+    ctx.drawImage(img, -width / 2, -height / 2, width, height);
+
+    // Draw border
+    if (borderWidth > 0) {
+      ctx.strokeStyle = visualEffects.borderColor;
+      ctx.lineWidth = borderWidth;
+      ctx.stroke();
+    }
+  } else {
+    ctx.drawImage(img, -width / 2, -height / 2, width, height);
+  }
+
   ctx.restore();
 }
 
@@ -155,13 +231,14 @@ function drawLayout(
   layout: LayoutType,
   canvasWidth: number,
   canvasHeight: number,
-  margin: number,
+  visualEffects: VisualEffectsData,
+  imageTransforms: ImageTransformData[],
   overlaySettings?: OverlaySettings,
   splitSettings?: SplitSettings,
   blendMode: BlendMode = "normal",
   transparencies: ImageTransparency[] = []
 ) {
-  const padding = margin || 20;
+  const padding = visualEffects.margin || 20;
 
   switch (layout) {
     case "horizontal": {
@@ -191,7 +268,9 @@ function drawLayout(
           scaledHeight,
           index,
           blendMode,
-          transparencies
+          transparencies,
+          visualEffects,
+          imageTransforms
         );
       });
       break;
@@ -224,7 +303,9 @@ function drawLayout(
           scaledHeight,
           index,
           blendMode,
-          transparencies
+          transparencies,
+          visualEffects,
+          imageTransforms
         );
       });
       break;
@@ -257,7 +338,9 @@ function drawLayout(
             scaledHeight,
             index,
             blendMode,
-            transparencies
+            transparencies,
+            visualEffects,
+            imageTransforms
           );
         });
       } else if (images.length === 3) {
@@ -292,7 +375,9 @@ function drawLayout(
             scaledHeight,
             i,
             blendMode,
-            transparencies
+            transparencies,
+            visualEffects,
+            imageTransforms
           );
         }
 
@@ -321,7 +406,9 @@ function drawLayout(
             scaledHeight,
             2,
             blendMode,
-            transparencies
+            transparencies,
+            visualEffects,
+            imageTransforms
           );
         }
       }
@@ -417,7 +504,9 @@ function drawLayout(
           scaled1Height,
           0,
           blendMode,
-          transparencies
+          transparencies,
+          visualEffects,
+          imageTransforms
         );
 
         // Second image - top right
@@ -438,7 +527,9 @@ function drawLayout(
           scaled2Height,
           1,
           blendMode,
-          transparencies
+          transparencies,
+          visualEffects,
+          imageTransforms
         );
 
         // Third image - bottom right
@@ -459,7 +550,9 @@ function drawLayout(
             scaled3Height,
             2,
             blendMode,
-            transparencies
+            transparencies,
+            visualEffects,
+            imageTransforms
           );
         }
       }
@@ -489,7 +582,9 @@ function drawLayout(
           scaledBaseHeight,
           0,
           blendMode,
-          transparencies
+          transparencies,
+          visualEffects,
+          imageTransforms
         );
 
         // Draw overlay image (second image) with transforms

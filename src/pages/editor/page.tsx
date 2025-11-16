@@ -12,6 +12,9 @@ import OverlayControls, { type OverlaySettings } from "./_components/OverlayCont
 import SplitControls, { type SplitSettings } from "./_components/SplitControls";
 import BlendModeSelector, { type BlendMode } from "./_components/BlendModeSelector";
 import TransparencyControls, { type ImageTransparency } from "./_components/TransparencyControls";
+import CanvasSettings, { type CanvasSettingsData } from "./_components/CanvasSettings";
+import VisualEffects, { type VisualEffectsData } from "./_components/VisualEffects";
+import ImageTransform, { type ImageTransformData } from "./_components/ImageTransform";
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -28,6 +31,22 @@ function EditorInner() {
   });
   const [blendMode, setBlendMode] = useState<BlendMode>("normal");
   const [transparencies, setTransparencies] = useState<ImageTransparency[]>([]);
+  const [canvasSettings, setCanvasSettings] = useState<CanvasSettingsData>({
+    width: 1200,
+    height: 800,
+    backgroundColor: "#ffffff",
+  });
+  const [visualEffects, setVisualEffects] = useState<VisualEffectsData>({
+    borderWidth: 0,
+    borderColor: "#000000",
+    cornerRadius: 0,
+    shadowBlur: 0,
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
+    shadowColor: "#000000",
+    margin: 20,
+  });
+  const [imageTransforms, setImageTransforms] = useState<ImageTransformData[]>([]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -67,6 +86,31 @@ function EditorInner() {
               imageCount={images.length}
             />
 
+            {/* Canvas Settings */}
+            {images.length >= 1 && (
+              <CanvasSettings
+                settings={canvasSettings}
+                onChange={setCanvasSettings}
+              />
+            )}
+
+            {/* Visual Effects */}
+            {images.length >= 1 && (
+              <VisualEffects
+                settings={visualEffects}
+                onChange={setVisualEffects}
+              />
+            )}
+
+            {/* Image Transform */}
+            {images.length >= 1 && (
+              <ImageTransform
+                imageCount={images.length}
+                transforms={imageTransforms}
+                onChange={setImageTransforms}
+              />
+            )}
+
             {/* Overlay Controls */}
             {layout === "overlay" && images.length >= 2 && (
               <OverlayControls
@@ -103,7 +147,7 @@ function EditorInner() {
             {images.length >= 2 && (
               <div className="pt-4">
                 <p className="text-sm text-muted-foreground text-center">
-                  More editing tools and export options coming in next features!
+                  Filters, undo/redo, and export options coming in next features!
                 </p>
               </div>
             )}
@@ -114,9 +158,9 @@ function EditorInner() {
             <Canvas
               images={images}
               layout={layout}
-              canvasWidth={1200}
-              canvasHeight={800}
-              margin={20}
+              canvasSettings={canvasSettings}
+              visualEffects={visualEffects}
+              imageTransforms={imageTransforms}
               overlaySettings={overlaySettings}
               splitSettings={splitSettings}
               blendMode={blendMode}

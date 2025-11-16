@@ -670,3 +670,66 @@ export function drawLayout(
     }
   }
 }
+
+// Text Layer Interface
+export interface TextLayer {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  fontSize: number;
+  fontFamily: string;
+  color: string;
+  align: "left" | "center" | "right";
+  bold: boolean;
+  italic: boolean;
+  strokeWidth: number;
+  strokeColor: string;
+  shadowBlur: number;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
+  shadowColor: string;
+}
+
+// Function to draw text layers on canvas
+export function drawTextLayers(
+  ctx: CanvasRenderingContext2D,
+  textLayers: TextLayer[],
+  canvasWidth: number,
+  canvasHeight: number
+) {
+  textLayers.forEach((layer) => {
+    ctx.save();
+
+    // Calculate position (percentage to pixels)
+    const x = (layer.x / 100) * canvasWidth;
+    const y = (layer.y / 100) * canvasHeight;
+
+    // Set font
+    const fontStyle = `${layer.italic ? "italic" : ""} ${layer.bold ? "bold" : ""} ${layer.fontSize}px ${layer.fontFamily}`.trim();
+    ctx.font = fontStyle;
+    ctx.textAlign = layer.align;
+    ctx.textBaseline = "middle";
+
+    // Set shadow
+    if (layer.shadowBlur > 0) {
+      ctx.shadowColor = layer.shadowColor;
+      ctx.shadowBlur = layer.shadowBlur;
+      ctx.shadowOffsetX = layer.shadowOffsetX;
+      ctx.shadowOffsetY = layer.shadowOffsetY;
+    }
+
+    // Draw stroke (outline)
+    if (layer.strokeWidth > 0) {
+      ctx.strokeStyle = layer.strokeColor;
+      ctx.lineWidth = layer.strokeWidth;
+      ctx.strokeText(layer.text, x, y);
+    }
+
+    // Draw fill text
+    ctx.fillStyle = layer.color;
+    ctx.fillText(layer.text, x, y);
+
+    ctx.restore();
+  });
+}

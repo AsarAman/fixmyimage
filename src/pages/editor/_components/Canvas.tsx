@@ -10,7 +10,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
-import { drawLayout } from "./canvas-utils";
+import { drawLayout, drawTextLayers, type TextLayer } from "./canvas-utils";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -23,6 +23,7 @@ interface CanvasProps {
   splitSettings?: SplitSettings;
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
+  textLayers?: TextLayer[];
 }
 
 export default function Canvas({
@@ -36,6 +37,7 @@ export default function Canvas({
   splitSettings,
   blendMode = "normal",
   transparencies = [],
+  textLayers = [],
 }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -81,10 +83,15 @@ export default function Canvas({
         blendMode,
         transparencies
       );
+
+      // Draw text layers on top
+      if (textLayers.length > 0) {
+        drawTextLayers(ctx, textLayers, canvasSettings.width, canvasSettings.height);
+      }
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers]);
 
   if (images.length === 0) {
     return (

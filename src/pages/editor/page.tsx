@@ -19,6 +19,7 @@ import CanvasSettings, { type CanvasSettingsData } from "./_components/CanvasSet
 import VisualEffects, { type VisualEffectsData } from "./_components/VisualEffects";
 import ImageTransform, { type ImageTransformData } from "./_components/ImageTransform";
 import Filters, { type FilterSettings } from "./_components/Filters";
+import TextLayers, { type TextLayer } from "./_components/TextLayers";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -81,6 +82,7 @@ function EditorInner() {
     sepia: 0,
     invert: 0,
   });
+  const [textLayers, setTextLayers] = useState<TextLayer[]>([]);
 
   // Project management state
   const [currentProjectId, setCurrentProjectId] = useState<Id<"projects"> | null>(null);
@@ -127,6 +129,7 @@ function EditorInner() {
     if (settings.visualEffects) setVisualEffects(settings.visualEffects);
     if (settings.imageTransforms) setImageTransforms(settings.imageTransforms);
     if (settings.filters) setFilterSettings(settings.filters);
+    if (settings.textLayers) setTextLayers(settings.textLayers as TextLayer[]);
 
     toast.success("Project loaded");
   }, [projectData]);
@@ -151,6 +154,7 @@ function EditorInner() {
         visualEffects,
         imageTransforms,
         filters: filterSettings,
+        textLayers,
       },
     };
   };
@@ -264,6 +268,7 @@ function EditorInner() {
             splitSettings={splitSettings}
             blendMode={blendMode}
             transparencies={transparencies}
+            textLayers={textLayers}
           />
 
           {/* Controls Section */}
@@ -350,6 +355,14 @@ function EditorInner() {
                 onChange={setFilterSettings}
               />
             )}
+
+            {/* Text Layers */}
+            <div className="md:col-span-2 lg:col-span-3">
+              <TextLayers
+                textLayers={textLayers}
+                onChange={setTextLayers}
+              />
+            </div>
           </div>
 
           {/* Export Button */}
@@ -398,6 +411,7 @@ function EditorInner() {
         splitSettings={splitSettings}
         blendMode={blendMode}
         transparencies={transparencies}
+        textLayers={textLayers}
         projectName={currentProjectName || "image-fusion"}
       />
     </div>

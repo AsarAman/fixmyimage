@@ -31,7 +31,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
-import { drawLayout } from "./canvas-utils";
+import { drawLayout, drawTextLayers, type TextLayer } from "./canvas-utils";
 import UpgradeDialog from "./UpgradeDialog";
 
 interface ExportDialogProps {
@@ -47,6 +47,7 @@ interface ExportDialogProps {
   splitSettings?: SplitSettings;
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
+  textLayers?: TextLayer[];
   projectName?: string;
 }
 
@@ -65,6 +66,7 @@ export default function ExportDialog({
   splitSettings,
   blendMode = "normal",
   transparencies = [],
+  textLayers = [],
   projectName = "image-fusion",
 }: ExportDialogProps) {
   const [format, setFormat] = useState<ExportFormat>("png");
@@ -168,6 +170,13 @@ export default function ExportDialog({
           transparencies
         );
         console.log("ExportDialog: Layout drawn successfully");
+
+        // Draw text layers on top
+        if (textLayers.length > 0) {
+          console.log("ExportDialog: Drawing text layers...");
+          drawTextLayers(ctx, textLayers, canvasSettings.width, canvasSettings.height);
+          console.log("ExportDialog: Text layers drawn successfully");
+        }
       } catch (error) {
         console.error("ExportDialog: Failed to load images:", error);
         toast.error("Failed to generate preview");
@@ -187,6 +196,7 @@ export default function ExportDialog({
     splitSettings,
     blendMode,
     transparencies,
+    textLayers,
     renderKey,
   ]);
 

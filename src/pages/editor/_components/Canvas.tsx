@@ -4,6 +4,8 @@ import type { UploadedImage } from "./ImageUpload";
 import type { LayoutType } from "./LayoutSelector";
 import type { OverlaySettings } from "./OverlayControls";
 import type { SplitSettings } from "./SplitControls";
+import type { BlendMode } from "./BlendModeSelector";
+import type { ImageTransparency } from "./TransparencyControls";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -13,6 +15,8 @@ interface CanvasProps {
   margin?: number;
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
+  blendMode?: BlendMode;
+  transparencies?: ImageTransparency[];
 }
 
 export default function Canvas({
@@ -23,6 +27,8 @@ export default function Canvas({
   margin = 0,
   overlaySettings,
   splitSettings,
+  blendMode = "normal",
+  transparencies = [],
 }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -62,12 +68,14 @@ export default function Canvas({
         canvasHeight,
         margin,
         overlaySettings,
-        splitSettings
+        splitSettings,
+        blendMode,
+        transparencies
       );
     };
 
     loadImages();
-  }, [images, layout, canvasWidth, canvasHeight, margin, overlaySettings, splitSettings]);
+  }, [images, layout, canvasWidth, canvasHeight, margin, overlaySettings, splitSettings, blendMode, transparencies]);
 
   if (images.length === 0) {
     return (
@@ -98,6 +106,49 @@ export default function Canvas({
   );
 }
 
+// Helper function to get blend mode for canvas
+function getCanvasBlendMode(mode: BlendMode): GlobalCompositeOperation {
+  const modeMap: Record<BlendMode, GlobalCompositeOperation> = {
+    normal: "source-over",
+    multiply: "multiply",
+    screen: "screen",
+    overlay: "overlay",
+    darken: "darken",
+    lighten: "lighten",
+    "soft-light": "soft-light",
+    "hard-light": "hard-light",
+  };
+  return modeMap[mode];
+}
+
+// Helper function to get opacity for an image
+function getImageOpacity(
+  imageIndex: number,
+  transparencies: ImageTransparency[]
+): number {
+  const transparency = transparencies.find((t) => t.imageIndex === imageIndex);
+  return transparency ? transparency.opacity : 1;
+}
+
+// Helper function to draw image with blend mode and transparency
+function drawImageWithEffects(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  imageIndex: number,
+  blendMode: BlendMode,
+  transparencies: ImageTransparency[]
+) {
+  ctx.save();
+  ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+  ctx.globalAlpha = getImageOpacity(imageIndex, transparencies);
+  ctx.drawImage(img, x, y, width, height);
+  ctx.restore();
+}
+
 function drawLayout(
   ctx: CanvasRenderingContext2D,
   images: HTMLImageElement[],
@@ -106,7 +157,9 @@ function drawLayout(
   canvasHeight: number,
   margin: number,
   overlaySettings?: OverlaySettings,
-  splitSettings?: SplitSettings
+  splitSettings?: SplitSettings,
+  blendMode: BlendMode = "normal",
+  transparencies: ImageTransparency[] = []
 ) {
   const padding = margin || 20;
 
@@ -129,12 +182,16 @@ function drawLayout(
         const offsetX = (imageWidth - scaledWidth) / 2;
         const offsetY = (imageHeight - scaledHeight) / 2;
 
-        ctx.drawImage(
+        drawImageWithEffects(
+          ctx,
           img,
           x + offsetX,
           y + offsetY,
           scaledWidth,
-          scaledHeight
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies
         );
       });
       break;
@@ -158,12 +215,16 @@ function drawLayout(
         const offsetX = (imageWidth - scaledWidth) / 2;
         const offsetY = (imageHeight - scaledHeight) / 2;
 
-        ctx.drawImage(
+        drawImageWithEffects(
+          ctx,
           img,
           x + offsetX,
           y + offsetY,
           scaledWidth,
-          scaledHeight
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies
         );
       });
       break;
@@ -187,12 +248,16 @@ function drawLayout(
           const offsetX = (imageWidth - scaledWidth) / 2;
           const offsetY = (imageHeight - scaledHeight) / 2;
 
-          ctx.drawImage(
+          drawImageWithEffects(
+            ctx,
             img,
             x + offsetX,
             y + offsetY,
             scaledWidth,
-            scaledHeight
+            scaledHeight,
+            index,
+            blendMode,
+            transparencies
           );
         });
       } else if (images.length === 3) {
@@ -218,12 +283,16 @@ function drawLayout(
           const offsetX = (topImageWidth - scaledWidth) / 2;
           const offsetY = (topImageHeight - scaledHeight) / 2;
 
-          ctx.drawImage(
+          drawImageWithEffects(
+            ctx,
             img,
             x + offsetX,
             y + offsetY,
             scaledWidth,
-            scaledHeight
+            scaledHeight,
+            i,
+            blendMode,
+            transparencies
           );
         }
 
@@ -243,12 +312,16 @@ function drawLayout(
           const offsetX = (bottomImageWidth - scaledWidth) / 2;
           const offsetY = (bottomImageHeight - scaledHeight) / 2;
 
-          ctx.drawImage(
+          drawImageWithEffects(
+            ctx,
             img,
             x + offsetX,
             y + offsetY,
             scaledWidth,
-            scaledHeight
+            scaledHeight,
+            2,
+            blendMode,
+            transparencies
           );
         }
       }
@@ -269,6 +342,8 @@ function drawLayout(
         const scaled1Height = img1.height * scale1;
 
         ctx.save();
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        ctx.globalAlpha = getImageOpacity(0, transparencies);
         ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
         ctx.shadowBlur = 20;
         ctx.shadowOffsetX = 10;
@@ -287,6 +362,8 @@ function drawLayout(
         const y2 = canvasHeight - scaled2Height - padding * 2;
 
         ctx.save();
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        ctx.globalAlpha = getImageOpacity(1, transparencies);
         ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
         ctx.shadowBlur = 20;
         ctx.shadowOffsetX = 10;
@@ -307,6 +384,8 @@ function drawLayout(
           const y3 = padding * 2;
 
           ctx.save();
+          ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+          ctx.globalAlpha = getImageOpacity(2, transparencies);
           ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
           ctx.shadowBlur = 15;
           ctx.shadowOffsetX = 8;
@@ -329,12 +408,16 @@ function drawLayout(
         const scaled1Width = img1.width * scale1;
         const scaled1Height = img1.height * scale1;
 
-        ctx.drawImage(
+        drawImageWithEffects(
+          ctx,
           img1,
           padding,
           padding + (img1Height - scaled1Height) / 2,
           scaled1Width,
-          scaled1Height
+          scaled1Height,
+          0,
+          blendMode,
+          transparencies
         );
 
         // Second image - top right
@@ -346,12 +429,16 @@ function drawLayout(
         const scaled2Height = img2.height * scale2;
 
         const x2 = canvasWidth - rightColWidth - padding;
-        ctx.drawImage(
+        drawImageWithEffects(
+          ctx,
           img2,
           x2 + (rightColWidth - scaled2Width) / 2,
           padding + (img2Height - scaled2Height) / 2,
           scaled2Width,
-          scaled2Height
+          scaled2Height,
+          1,
+          blendMode,
+          transparencies
         );
 
         // Third image - bottom right
@@ -363,12 +450,16 @@ function drawLayout(
           const scaled3Height = img3.height * scale3;
 
           const y3 = padding * 2 + img2Height;
-          ctx.drawImage(
+          drawImageWithEffects(
+            ctx,
             img3,
             x2 + (rightColWidth - scaled3Width) / 2,
             y3 + (img3Height - scaled3Height) / 2,
             scaled3Width,
-            scaled3Height
+            scaled3Height,
+            2,
+            blendMode,
+            transparencies
           );
         }
       }
@@ -389,7 +480,17 @@ function drawLayout(
         const baseX = padding + (baseWidth - scaledBaseWidth) / 2;
         const baseY = padding + (baseHeight - scaledBaseHeight) / 2;
 
-        ctx.drawImage(baseImg, baseX, baseY, scaledBaseWidth, scaledBaseHeight);
+        drawImageWithEffects(
+          ctx,
+          baseImg,
+          baseX,
+          baseY,
+          scaledBaseWidth,
+          scaledBaseHeight,
+          0,
+          blendMode,
+          transparencies
+        );
 
         // Draw overlay image (second image) with transforms
         const overlayImg = images[1];
@@ -411,7 +512,9 @@ function drawLayout(
         const centerY = canvasHeight / 2;
 
         ctx.save();
-        ctx.globalAlpha = overlaySettings.opacity;
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        // Combine overlay opacity with transparency setting
+        ctx.globalAlpha = overlaySettings.opacity * getImageOpacity(1, transparencies);
 
         // Apply transformations
         ctx.translate(centerX + overlaySettings.x, centerY + overlaySettings.y);
@@ -461,6 +564,8 @@ function drawLayout(
 
         // Draw left image (clipped)
         ctx.save();
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        ctx.globalAlpha = getImageOpacity(0, transparencies);
         ctx.beginPath();
         ctx.rect(x, y, splitX - x, scaledHeight);
         ctx.clip();
@@ -469,6 +574,8 @@ function drawLayout(
 
         // Draw right image (clipped)
         ctx.save();
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        ctx.globalAlpha = getImageOpacity(1, transparencies);
         ctx.beginPath();
         ctx.rect(splitX, y, x + scaledWidth - splitX, scaledHeight);
         ctx.clip();

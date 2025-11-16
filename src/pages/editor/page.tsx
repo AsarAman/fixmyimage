@@ -10,6 +10,8 @@ import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
 import Canvas from "./_components/Canvas";
 import OverlayControls, { type OverlaySettings } from "./_components/OverlayControls";
 import SplitControls, { type SplitSettings } from "./_components/SplitControls";
+import BlendModeSelector, { type BlendMode } from "./_components/BlendModeSelector";
+import TransparencyControls, { type ImageTransparency } from "./_components/TransparencyControls";
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -24,6 +26,8 @@ function EditorInner() {
   const [splitSettings, setSplitSettings] = useState<SplitSettings>({
     splitPosition: 0.5,
   });
+  const [blendMode, setBlendMode] = useState<BlendMode>("normal");
+  const [transparencies, setTransparencies] = useState<ImageTransparency[]>([]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -79,6 +83,23 @@ function EditorInner() {
               />
             )}
 
+            {/* Blend Mode */}
+            {images.length >= 2 && (
+              <BlendModeSelector
+                blendMode={blendMode}
+                onChange={setBlendMode}
+              />
+            )}
+
+            {/* Transparency Controls */}
+            {images.length >= 1 && (
+              <TransparencyControls
+                imageCount={images.length}
+                transparencies={transparencies}
+                onChange={setTransparencies}
+              />
+            )}
+
             {images.length >= 2 && (
               <div className="pt-4">
                 <p className="text-sm text-muted-foreground text-center">
@@ -98,6 +119,8 @@ function EditorInner() {
               margin={20}
               overlaySettings={overlaySettings}
               splitSettings={splitSettings}
+              blendMode={blendMode}
+              transparencies={transparencies}
             />
           </main>
         </div>

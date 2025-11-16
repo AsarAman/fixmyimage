@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-type LayoutType = "horizontal" | "vertical" | "grid";
+type LayoutType = "horizontal" | "vertical" | "grid" | "collage1" | "collage2" | "overlay" | "split";
 
 interface LayoutSelectorProps {
   selectedLayout: LayoutType;
@@ -44,6 +44,58 @@ const layouts = [
         <div className="bg-primary/20 rounded" />
         <div className="bg-primary/20 rounded" />
         <div className="bg-primary/20 rounded col-span-2" />
+      </div>
+    ),
+  },
+  {
+    id: "collage1" as LayoutType,
+    name: "Collage Style 1",
+    description: "Creative overlapping layout",
+    minImages: 2,
+    icon: (
+      <div className="relative h-8">
+        <div className="absolute top-0 left-0 w-14 h-6 bg-primary/30 rounded" />
+        <div className="absolute top-2 left-4 w-14 h-6 bg-primary/20 rounded" />
+      </div>
+    ),
+  },
+  {
+    id: "collage2" as LayoutType,
+    name: "Collage Style 2",
+    description: "Magazine-style arrangement",
+    minImages: 2,
+    icon: (
+      <div className="grid grid-cols-3 gap-1 h-8">
+        <div className="col-span-2 bg-primary/20 rounded" />
+        <div className="flex flex-col gap-1">
+          <div className="flex-1 bg-primary/30 rounded" />
+          <div className="flex-1 bg-primary/30 rounded" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "overlay" as LayoutType,
+    name: "Overlay",
+    description: "Layer one image over another",
+    minImages: 2,
+    icon: (
+      <div className="relative h-8">
+        <div className="absolute inset-0 bg-primary/20 rounded" />
+        <div className="absolute top-2 left-2 right-2 bottom-0 bg-primary/40 rounded" />
+      </div>
+    ),
+  },
+  {
+    id: "split" as LayoutType,
+    name: "Split View",
+    description: "Before & after comparison",
+    minImages: 2,
+    icon: (
+      <div className="flex gap-0.5 h-8">
+        <div className="flex-1 bg-primary/20 rounded-l" />
+        <div className="w-0.5 bg-primary" />
+        <div className="flex-1 bg-primary/30 rounded-r" />
       </div>
     ),
   },

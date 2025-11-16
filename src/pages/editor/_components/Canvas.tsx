@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { UploadedImage } from "./ImageUpload";
 import type { LayoutType } from "./LayoutSelector";
+import type { OverlaySettings } from "./OverlayControls";
+import type { SplitSettings } from "./SplitControls";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -9,6 +11,8 @@ interface CanvasProps {
   canvasWidth?: number;
   canvasHeight?: number;
   margin?: number;
+  overlaySettings?: OverlaySettings;
+  splitSettings?: SplitSettings;
 }
 
 export default function Canvas({
@@ -17,6 +21,8 @@ export default function Canvas({
   canvasWidth = 1200,
   canvasHeight = 800,
   margin = 0,
+  overlaySettings,
+  splitSettings,
 }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -48,11 +54,20 @@ export default function Canvas({
         })
       );
 
-      drawLayout(ctx, imageElements, layout, canvasWidth, canvasHeight, margin);
+      drawLayout(
+        ctx,
+        imageElements,
+        layout,
+        canvasWidth,
+        canvasHeight,
+        margin,
+        overlaySettings,
+        splitSettings
+      );
     };
 
     loadImages();
-  }, [images, layout, canvasWidth, canvasHeight, margin]);
+  }, [images, layout, canvasWidth, canvasHeight, margin, overlaySettings, splitSettings]);
 
   if (images.length === 0) {
     return (
@@ -89,7 +104,9 @@ function drawLayout(
   layout: LayoutType,
   canvasWidth: number,
   canvasHeight: number,
-  margin: number
+  margin: number,
+  overlaySettings?: OverlaySettings,
+  splitSettings?: SplitSettings
 ) {
   const padding = margin || 20;
 
@@ -234,6 +251,267 @@ function drawLayout(
             scaledHeight
           );
         }
+      }
+      break;
+    }
+
+    case "collage1": {
+      // Creative overlapping layout
+      if (images.length >= 2) {
+        const img1 = images[0];
+        const img2 = images[1];
+
+        // First image - larger, on the left/top
+        const img1Width = canvasWidth * 0.6;
+        const img1Height = canvasHeight * 0.7;
+        const scale1 = Math.min(img1Width / img1.width, img1Height / img1.height);
+        const scaled1Width = img1.width * scale1;
+        const scaled1Height = img1.height * scale1;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetX = 10;
+        ctx.shadowOffsetY = 10;
+        ctx.drawImage(img1, padding * 2, padding * 3, scaled1Width, scaled1Height);
+        ctx.restore();
+
+        // Second image - smaller, overlapping bottom-right
+        const img2Width = canvasWidth * 0.5;
+        const img2Height = canvasHeight * 0.6;
+        const scale2 = Math.min(img2Width / img2.width, img2Height / img2.height);
+        const scaled2Width = img2.width * scale2;
+        const scaled2Height = img2.height * scale2;
+
+        const x2 = canvasWidth - scaled2Width - padding * 2;
+        const y2 = canvasHeight - scaled2Height - padding * 2;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetX = 10;
+        ctx.shadowOffsetY = 10;
+        ctx.drawImage(img2, x2, y2, scaled2Width, scaled2Height);
+        ctx.restore();
+
+        // Third image if available - smallest, top-right
+        if (images.length >= 3) {
+          const img3 = images[2];
+          const img3Width = canvasWidth * 0.35;
+          const img3Height = canvasHeight * 0.4;
+          const scale3 = Math.min(img3Width / img3.width, img3Height / img3.height);
+          const scaled3Width = img3.width * scale3;
+          const scaled3Height = img3.height * scale3;
+
+          const x3 = canvasWidth - scaled3Width - padding * 3;
+          const y3 = padding * 2;
+
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+          ctx.shadowBlur = 15;
+          ctx.shadowOffsetX = 8;
+          ctx.shadowOffsetY = 8;
+          ctx.drawImage(img3, x3, y3, scaled3Width, scaled3Height);
+          ctx.restore();
+        }
+      }
+      break;
+    }
+
+    case "collage2": {
+      // Magazine-style arrangement
+      if (images.length >= 2) {
+        // First image - large on the left
+        const img1 = images[0];
+        const img1Width = canvasWidth * 0.65 - padding * 2;
+        const img1Height = canvasHeight - padding * 2;
+        const scale1 = Math.min(img1Width / img1.width, img1Height / img1.height);
+        const scaled1Width = img1.width * scale1;
+        const scaled1Height = img1.height * scale1;
+
+        ctx.drawImage(
+          img1,
+          padding,
+          padding + (img1Height - scaled1Height) / 2,
+          scaled1Width,
+          scaled1Height
+        );
+
+        // Second image - top right
+        const img2 = images[1];
+        const rightColWidth = canvasWidth * 0.35 - padding * 2;
+        const img2Height = images.length === 2 ? canvasHeight - padding * 2 : (canvasHeight - padding * 3) / 2;
+        const scale2 = Math.min(rightColWidth / img2.width, img2Height / img2.height);
+        const scaled2Width = img2.width * scale2;
+        const scaled2Height = img2.height * scale2;
+
+        const x2 = canvasWidth - rightColWidth - padding;
+        ctx.drawImage(
+          img2,
+          x2 + (rightColWidth - scaled2Width) / 2,
+          padding + (img2Height - scaled2Height) / 2,
+          scaled2Width,
+          scaled2Height
+        );
+
+        // Third image - bottom right
+        if (images.length >= 3) {
+          const img3 = images[2];
+          const img3Height = (canvasHeight - padding * 3) / 2;
+          const scale3 = Math.min(rightColWidth / img3.width, img3Height / img3.height);
+          const scaled3Width = img3.width * scale3;
+          const scaled3Height = img3.height * scale3;
+
+          const y3 = padding * 2 + img2Height;
+          ctx.drawImage(
+            img3,
+            x2 + (rightColWidth - scaled3Width) / 2,
+            y3 + (img3Height - scaled3Height) / 2,
+            scaled3Width,
+            scaled3Height
+          );
+        }
+      }
+      break;
+    }
+
+    case "overlay": {
+      // Overlay mode - layer images on top of each other
+      if (images.length >= 2 && overlaySettings) {
+        // Draw base image (first image) - full canvas
+        const baseImg = images[0];
+        const baseWidth = canvasWidth - padding * 2;
+        const baseHeight = canvasHeight - padding * 2;
+        const baseScale = Math.min(baseWidth / baseImg.width, baseHeight / baseImg.height);
+        const scaledBaseWidth = baseImg.width * baseScale;
+        const scaledBaseHeight = baseImg.height * baseScale;
+
+        const baseX = padding + (baseWidth - scaledBaseWidth) / 2;
+        const baseY = padding + (baseHeight - scaledBaseHeight) / 2;
+
+        ctx.drawImage(baseImg, baseX, baseY, scaledBaseWidth, scaledBaseHeight);
+
+        // Draw overlay image (second image) with transforms
+        const overlayImg = images[1];
+        const overlayMaxWidth = canvasWidth * 0.6;
+        const overlayMaxHeight = canvasHeight * 0.6;
+        const overlayScale = Math.min(
+          overlayMaxWidth / overlayImg.width,
+          overlayMaxHeight / overlayImg.height
+        );
+        const baseOverlayWidth = overlayImg.width * overlayScale;
+        const baseOverlayHeight = overlayImg.height * overlayScale;
+
+        // Apply user settings
+        const finalWidth = baseOverlayWidth * overlaySettings.scale;
+        const finalHeight = baseOverlayHeight * overlaySettings.scale;
+
+        // Center position + user offsets
+        const centerX = canvasWidth / 2;
+        const centerY = canvasHeight / 2;
+
+        ctx.save();
+        ctx.globalAlpha = overlaySettings.opacity;
+
+        // Apply transformations
+        ctx.translate(centerX + overlaySettings.x, centerY + overlaySettings.y);
+        ctx.rotate((overlaySettings.rotation * Math.PI) / 180);
+
+        // Add shadow
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 15;
+        ctx.shadowOffsetX = 5;
+        ctx.shadowOffsetY = 5;
+
+        ctx.drawImage(
+          overlayImg,
+          -finalWidth / 2,
+          -finalHeight / 2,
+          finalWidth,
+          finalHeight
+        );
+
+        ctx.restore();
+      }
+      break;
+    }
+
+    case "split": {
+      // Split view - before/after comparison
+      if (images.length >= 2 && splitSettings) {
+        const img1 = images[0];
+        const img2 = images[1];
+
+        const availableWidth = canvasWidth - padding * 2;
+        const availableHeight = canvasHeight - padding * 2;
+
+        // Scale both images to fit
+        const scale1 = Math.min(availableWidth / img1.width, availableHeight / img1.height);
+        const scale2 = Math.min(availableWidth / img2.width, availableHeight / img2.height);
+        const scale = Math.min(scale1, scale2);
+
+        const scaledWidth = Math.min(img1.width, img2.width) * scale;
+        const scaledHeight = Math.min(img1.height, img2.height) * scale;
+
+        const x = padding + (availableWidth - scaledWidth) / 2;
+        const y = padding + (availableHeight - scaledHeight) / 2;
+
+        // Calculate split position
+        const splitX = x + scaledWidth * splitSettings.splitPosition;
+
+        // Draw left image (clipped)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, splitX - x, scaledHeight);
+        ctx.clip();
+        ctx.drawImage(img1, x, y, scaledWidth, scaledHeight);
+        ctx.restore();
+
+        // Draw right image (clipped)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, y, x + scaledWidth - splitX, scaledHeight);
+        ctx.clip();
+        ctx.drawImage(img2, x, y, scaledWidth, scaledHeight);
+        ctx.restore();
+
+        // Draw split line
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(splitX, y);
+        ctx.lineTo(splitX, y + scaledHeight);
+        ctx.stroke();
+
+        // Draw split handle
+        const handleY = y + scaledHeight / 2;
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(splitX, handleY, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw arrows
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 0;
+        
+        // Left arrow
+        ctx.beginPath();
+        ctx.moveTo(splitX - 8, handleY);
+        ctx.lineTo(splitX - 3, handleY - 5);
+        ctx.moveTo(splitX - 8, handleY);
+        ctx.lineTo(splitX - 3, handleY + 5);
+        ctx.stroke();
+
+        // Right arrow
+        ctx.beginPath();
+        ctx.moveTo(splitX + 8, handleY);
+        ctx.lineTo(splitX + 3, handleY - 5);
+        ctx.moveTo(splitX + 8, handleY);
+        ctx.lineTo(splitX + 3, handleY + 5);
+        ctx.stroke();
       }
       break;
     }

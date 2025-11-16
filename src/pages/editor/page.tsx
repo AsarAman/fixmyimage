@@ -8,10 +8,22 @@ import { ArrowLeft, Layers } from "lucide-react";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
 import Canvas from "./_components/Canvas";
+import OverlayControls, { type OverlaySettings } from "./_components/OverlayControls";
+import SplitControls, { type SplitSettings } from "./_components/SplitControls";
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [layout, setLayout] = useState<LayoutType>("horizontal");
+  const [overlaySettings, setOverlaySettings] = useState<OverlaySettings>({
+    opacity: 0.8,
+    x: 0,
+    y: 0,
+    scale: 1,
+    rotation: 0,
+  });
+  const [splitSettings, setSplitSettings] = useState<SplitSettings>({
+    splitPosition: 0.5,
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -51,6 +63,22 @@ function EditorInner() {
               imageCount={images.length}
             />
 
+            {/* Overlay Controls */}
+            {layout === "overlay" && images.length >= 2 && (
+              <OverlayControls
+                settings={overlaySettings}
+                onChange={setOverlaySettings}
+              />
+            )}
+
+            {/* Split View Controls */}
+            {layout === "split" && images.length >= 2 && (
+              <SplitControls
+                settings={splitSettings}
+                onChange={setSplitSettings}
+              />
+            )}
+
             {images.length >= 2 && (
               <div className="pt-4">
                 <p className="text-sm text-muted-foreground text-center">
@@ -68,6 +96,8 @@ function EditorInner() {
               canvasWidth={1200}
               canvasHeight={800}
               margin={20}
+              overlaySettings={overlaySettings}
+              splitSettings={splitSettings}
             />
           </main>
         </div>

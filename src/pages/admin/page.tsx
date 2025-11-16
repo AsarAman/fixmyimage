@@ -38,26 +38,26 @@ function AdminDashboardInner() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Button variant="ghost" size="icon" asChild>
               <Link to="/">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5" />
-              <h1 className="text-lg font-bold">Admin Dashboard</h1>
+              <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
+              <h1 className="text-sm sm:text-lg font-bold">Admin Dashboard</h1>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-8 space-y-8">
+      <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div>
-          <h2 className="text-3xl font-bold mb-2">Platform Overview</h2>
-          <p className="text-muted-foreground">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2">Platform Overview</h2>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Manage users, subscriptions, and monitor platform activity
           </p>
         </div>
@@ -66,12 +66,12 @@ function AdminDashboardInner() {
 
         <Card>
           <CardHeader>
-            <CardTitle>User Management</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-lg sm:text-xl">User Management</CardTitle>
+            <CardDescription className="text-sm">
               View and manage all users and their subscriptions
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-0 sm:px-6">
             <UsersTable />
           </CardContent>
         </Card>

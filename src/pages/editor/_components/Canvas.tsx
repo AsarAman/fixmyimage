@@ -89,10 +89,10 @@ export default function Canvas({
   if (images.length === 0) {
     return (
       <Card className="h-full">
-        <CardContent className="h-full flex items-center justify-center min-h-[500px]">
-          <div className="text-center space-y-2">
-            <p className="text-muted-foreground">Preview will appear here</p>
-            <p className="text-sm text-muted-foreground">
+        <CardContent className="h-full flex items-center justify-center min-h-[300px] sm:min-h-[500px]">
+          <div className="text-center space-y-2 px-4">
+            <p className="text-sm sm:text-base text-muted-foreground">Preview will appear here</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Upload images and select a layout to start
             </p>
           </div>
@@ -103,11 +103,15 @@ export default function Canvas({
 
   return (
     <Card className="overflow-hidden">
-      <CardContent className="p-4">
-        <div className="bg-muted/30 rounded-lg p-4 flex items-center justify-center">
+      <CardContent className="p-2 sm:p-4">
+        <div className="bg-muted/30 rounded-lg p-2 sm:p-4 overflow-x-auto">
           <canvas
             ref={canvasRef}
-            className="max-w-full h-auto border border-border rounded shadow-lg"
+            className="max-w-full h-auto border border-border rounded shadow-lg mx-auto"
+            style={{
+              touchAction: "pan-x pan-y pinch-zoom",
+              display: "block",
+            }}
           />
         </div>
       </CardContent>

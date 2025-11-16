@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Menu, Settings } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
@@ -88,6 +89,7 @@ function EditorInner() {
   const [projectsDialogOpen, setProjectsDialogOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   // Load project data if we have a project ID
   const projectData = useQuery(
@@ -168,59 +170,171 @@ function EditorInner() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" asChild>
+        <div className="container mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Button variant="ghost" size="icon" asChild className="shrink-0">
               <Link to="/">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
-            <div className="flex items-center gap-2">
-              <Layers className="h-5 w-5" />
-              <h1 className="text-lg font-bold">Image Fusion Studio</h1>
+            <div className="flex items-center gap-2 min-w-0">
+              <Layers className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+              <h1 className="text-sm sm:text-lg font-bold truncate hidden sm:block">
+                Image Fusion Studio
+              </h1>
+              {currentProjectName && (
+                <span className="text-xs sm:text-sm text-muted-foreground truncate hidden md:inline">
+                  • {currentProjectName}
+                </span>
+              )}
             </div>
-            {currentProjectName && (
-              <span className="text-sm text-muted-foreground">
-                • {currentProjectName}
-              </span>
-            )}
           </div>
-          <div className="flex items-center gap-2">
-            <AdminLink />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setProjectsDialogOpen(true)}
-            >
-              <FolderOpen className="h-4 w-4 mr-2" />
-              Projects
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSaveDialogOpen(true)}
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save
-            </Button>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="hidden lg:flex items-center gap-2">
+              <AdminLink />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setProjectsDialogOpen(true)}
+              >
+                <FolderOpen className="h-4 w-4 mr-2" />
+                Projects
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSaveDialogOpen(true)}
+              >
+                <Save className="h-4 w-4 mr-2" />
+                Save
+              </Button>
+            </div>
             <Button
               variant="default"
               size="sm"
               onClick={() => setExportDialogOpen(true)}
               disabled={images.length === 0}
+              className="hidden sm:flex"
             >
-              <Download className="h-4 w-4 mr-2" />
-              Export
+              <Download className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Export</span>
             </Button>
+            <Button
+              variant="default"
+              size="icon"
+              onClick={() => setExportDialogOpen(true)}
+              disabled={images.length === 0}
+              className="sm:hidden"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+            <Sheet open={mobileControlsOpen} onOpenChange={setMobileControlsOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="lg:hidden">
+                  <Menu className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[350px] overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Editor Controls</SheetTitle>
+                </SheetHeader>
+                <div className="mt-6 space-y-6">
+                  <SubscriptionBanner />
+                  <ImageUpload
+                    onImagesChange={setImages}
+                    maxImages={3}
+                  />
+                  <LayoutSelector
+                    selectedLayout={layout}
+                    onLayoutChange={setLayout}
+                    imageCount={images.length}
+                  />
+                  {images.length >= 1 && (
+                    <CanvasSettings
+                      settings={canvasSettings}
+                      onChange={setCanvasSettings}
+                    />
+                  )}
+                  {images.length >= 1 && (
+                    <VisualEffects
+                      settings={visualEffects}
+                      onChange={setVisualEffects}
+                    />
+                  )}
+                  {images.length >= 1 && (
+                    <ImageTransform
+                      imageCount={images.length}
+                      transforms={imageTransforms}
+                      onChange={setImageTransforms}
+                    />
+                  )}
+                  {layout === "overlay" && images.length >= 2 && (
+                    <OverlayControls
+                      settings={overlaySettings}
+                      onChange={setOverlaySettings}
+                    />
+                  )}
+                  {layout === "split" && images.length >= 2 && (
+                    <SplitControls
+                      settings={splitSettings}
+                      onChange={setSplitSettings}
+                    />
+                  )}
+                  {images.length >= 2 && (
+                    <BlendModeSelector
+                      blendMode={blendMode}
+                      onChange={setBlendMode}
+                    />
+                  )}
+                  {images.length >= 1 && (
+                    <TransparencyControls
+                      imageCount={images.length}
+                      transparencies={transparencies}
+                      onChange={setTransparencies}
+                    />
+                  )}
+                  {images.length >= 1 && (
+                    <Filters
+                      settings={filterSettings}
+                      onChange={setFilterSettings}
+                    />
+                  )}
+                  <div className="space-y-2 pb-6">
+                    <Button
+                      className="w-full"
+                      variant="outline"
+                      onClick={() => {
+                        setProjectsDialogOpen(true);
+                        setMobileControlsOpen(false);
+                      }}
+                    >
+                      <FolderOpen className="h-4 w-4 mr-2" />
+                      Projects
+                    </Button>
+                    <Button
+                      className="w-full"
+                      variant="outline"
+                      onClick={() => {
+                        setSaveDialogOpen(true);
+                        setMobileControlsOpen(false);
+                      }}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Project
+                    </Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
         <div className="grid lg:grid-cols-[350px,1fr] gap-6">
-          {/* Left Sidebar - Controls */}
-          <aside className="space-y-6">
+          {/* Left Sidebar - Controls - Desktop Only */}
+          <aside className="hidden lg:block space-y-6">
             <SubscriptionBanner />
 
             <ImageUpload
@@ -310,15 +424,20 @@ function EditorInner() {
                   <Download className="h-4 w-4 mr-2" />
                   Export Image
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  Undo/redo coming in next features!
-                </p>
               </div>
             )}
           </aside>
 
           {/* Right Side - Canvas */}
-          <main>
+          <main className="min-w-0">
+            {images.length === 0 && (
+              <div className="lg:hidden mb-6 p-6 border rounded-lg bg-muted/50 text-center">
+                <Settings className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Tap the menu icon to upload images and access editor controls
+                </p>
+              </div>
+            )}
             <Canvas
               images={images}
               layout={layout}

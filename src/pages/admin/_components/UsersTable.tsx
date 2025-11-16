@@ -52,17 +52,17 @@ export default function UsersTable() {
   return (
     <>
       <div className="space-y-4">
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Subscription</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="min-w-[120px]">User</TableHead>
+                <TableHead className="min-w-[150px]">Email</TableHead>
+                <TableHead className="min-w-[80px]">Role</TableHead>
+                <TableHead className="min-w-[100px]">Subscription</TableHead>
+                <TableHead className="min-w-[80px]">Status</TableHead>
+                <TableHead className="min-w-[100px]">Joined</TableHead>
+                <TableHead className="text-right min-w-[80px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -132,16 +132,17 @@ export default function UsersTable() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-3 sm:px-0">
+          <div className="text-xs sm:text-sm text-muted-foreground">
             Showing {results?.length || 0} users
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               size="sm"
               onClick={() => loadMore(20)}
               disabled={status !== "CanLoadMore"}
+              className="flex-1 sm:flex-none"
             >
               {status === "LoadingMore" ? (
                 "Loading..."

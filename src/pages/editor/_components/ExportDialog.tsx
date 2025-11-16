@@ -78,9 +78,22 @@ export default function ExportDialog({
       canvasSize: { width: canvasSettings.width, height: canvasSettings.height }
     });
 
-    if (!open || !canvasRef.current || images.length === 0) {
-      console.log("ExportDialog: Skipping render - missing requirements");
+    if (!open || images.length === 0) {
+      console.log("ExportDialog: Skipping render - dialog closed or no images");
       return;
+    }
+
+    // If canvas isn't mounted yet, wait a bit and try again
+    if (!canvasRef.current) {
+      console.log("ExportDialog: Canvas not mounted yet, retrying in 50ms...");
+      const timer = setTimeout(() => {
+        if (canvasRef.current) {
+          console.log("ExportDialog: Canvas now available, rendering...");
+          // Trigger re-render by updating state
+          setFormat((f) => f);
+        }
+      }, 50);
+      return () => clearTimeout(timer);
     }
 
     const canvas = canvasRef.current;

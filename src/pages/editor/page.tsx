@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
+import { SignInButton } from "@/components/ui/signin";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowLeft, Layers } from "lucide-react";
+import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
+import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
+import Canvas from "./_components/Canvas";
+
+function EditorInner() {
+  const [images, setImages] = useState<UploadedImage[]>([]);
+  const [layout, setLayout] = useState<LayoutType>("horizontal");
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" asChild>
+              <Link to="/">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <div className="flex items-center gap-2">
+              <Layers className="h-5 w-5" />
+              <h1 className="text-lg font-bold">Image Fusion Studio</h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Editor</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-6">
+        <div className="grid lg:grid-cols-[350px,1fr] gap-6">
+          {/* Left Sidebar - Controls */}
+          <aside className="space-y-6">
+            <ImageUpload
+              onImagesChange={setImages}
+              maxImages={3}
+            />
+
+            <LayoutSelector
+              selectedLayout={layout}
+              onLayoutChange={setLayout}
+              imageCount={images.length}
+            />
+
+            {images.length >= 2 && (
+              <div className="pt-4">
+                <p className="text-sm text-muted-foreground text-center">
+                  More editing tools and export options coming in next features!
+                </p>
+              </div>
+            )}
+          </aside>
+
+          {/* Right Side - Canvas */}
+          <main>
+            <Canvas
+              images={images}
+              layout={layout}
+              canvasWidth={1200}
+              canvasHeight={800}
+              margin={20}
+            />
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function EditorPage() {
+  return (
+    <>
+      <Unauthenticated>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="text-center space-y-6 max-w-md">
+            <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+              <Layers className="h-8 w-8 text-primary" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold">Sign in to continue</h2>
+              <p className="text-muted-foreground mt-2">
+                You need to be signed in to use the Image Fusion Studio editor
+              </p>
+            </div>
+            <SignInButton size="lg" />
+            <Button variant="ghost" asChild>
+              <Link to="/">Back to Home</Link>
+            </Button>
+          </div>
+        </div>
+      </Unauthenticated>
+
+      <AuthLoading>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="space-y-4 w-full max-w-md px-4">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </div>
+      </AuthLoading>
+
+      <Authenticated>
+        <EditorInner />
+      </Authenticated>
+    </>
+  );
+}

@@ -6,7 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers, FolderOpen, Save } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
@@ -21,6 +21,7 @@ import ImageTransform, { type ImageTransformData } from "./_components/ImageTran
 import Filters, { type FilterSettings } from "./_components/Filters";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
+import ExportDialog from "./_components/ExportDialog";
 import { toast } from "sonner";
 
 function EditorInner() {
@@ -70,6 +71,7 @@ function EditorInner() {
   const [currentProjectName, setCurrentProjectName] = useState("");
   const [projectsDialogOpen, setProjectsDialogOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
 
   // Load project data if we have a project ID
   const projectData = useQuery(
@@ -177,12 +179,21 @@ function EditorInner() {
               Projects
             </Button>
             <Button
-              variant="default"
+              variant="outline"
               size="sm"
               onClick={() => setSaveDialogOpen(true)}
             >
               <Save className="h-4 w-4 mr-2" />
               Save
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => setExportDialogOpen(true)}
+              disabled={images.length === 0}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export
             </Button>
           </div>
         </div>
@@ -271,9 +282,17 @@ function EditorInner() {
             )}
 
             {images.length >= 2 && (
-              <div className="pt-4">
-                <p className="text-sm text-muted-foreground text-center">
-                  Undo/redo and export options coming in next features!
+              <div className="pt-4 space-y-2">
+                <Button
+                  className="w-full"
+                  onClick={() => setExportDialogOpen(true)}
+                  disabled={images.length === 0}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Image
+                </Button>
+                <p className="text-xs text-muted-foreground text-center">
+                  Undo/redo coming in next features!
                 </p>
               </div>
             )}
@@ -311,6 +330,22 @@ function EditorInner() {
         currentProjectName={currentProjectName}
         onSave={handleSaveProject}
         generateProjectData={generateProjectData}
+      />
+
+      <ExportDialog
+        open={exportDialogOpen}
+        onOpenChange={setExportDialogOpen}
+        images={images}
+        layout={layout}
+        canvasSettings={canvasSettings}
+        visualEffects={visualEffects}
+        imageTransforms={imageTransforms}
+        filterSettings={filterSettings}
+        overlaySettings={overlaySettings}
+        splitSettings={splitSettings}
+        blendMode={blendMode}
+        transparencies={transparencies}
+        projectName={currentProjectName || "image-fusion"}
       />
     </div>
   );

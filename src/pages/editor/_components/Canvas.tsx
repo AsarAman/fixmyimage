@@ -9,6 +9,7 @@ import type { ImageTransparency } from "./TransparencyControls";
 import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
+import type { FilterSettings } from "./Filters";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -16,6 +17,7 @@ interface CanvasProps {
   canvasSettings: CanvasSettingsData;
   visualEffects: VisualEffectsData;
   imageTransforms: ImageTransformData[];
+  filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
   blendMode?: BlendMode;
@@ -28,6 +30,7 @@ export default function Canvas({
   canvasSettings,
   visualEffects,
   imageTransforms,
+  filterSettings,
   overlaySettings,
   splitSettings,
   blendMode = "normal",
@@ -71,6 +74,7 @@ export default function Canvas({
         canvasSettings.height,
         visualEffects,
         imageTransforms,
+        filterSettings,
         overlaySettings,
         splitSettings,
         blendMode,
@@ -79,7 +83,7 @@ export default function Canvas({
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, overlaySettings, splitSettings, blendMode, transparencies]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies]);
 
   if (images.length === 0) {
     return (
@@ -150,6 +154,40 @@ function getImageTransform(
   );
 }
 
+// Helper function to create CSS filter string
+function createFilterString(filters?: FilterSettings): string {
+  if (!filters) return "none";
+  
+  const parts: string[] = [];
+  
+  if (filters.brightness !== 100) {
+    parts.push(`brightness(${filters.brightness}%)`);
+  }
+  if (filters.contrast !== 100) {
+    parts.push(`contrast(${filters.contrast}%)`);
+  }
+  if (filters.saturation !== 100) {
+    parts.push(`saturate(${filters.saturation}%)`);
+  }
+  if (filters.blur > 0) {
+    parts.push(`blur(${filters.blur}px)`);
+  }
+  if (filters.hueRotate !== 0) {
+    parts.push(`hue-rotate(${filters.hueRotate}deg)`);
+  }
+  if (filters.grayscale > 0) {
+    parts.push(`grayscale(${filters.grayscale}%)`);
+  }
+  if (filters.sepia > 0) {
+    parts.push(`sepia(${filters.sepia}%)`);
+  }
+  if (filters.invert > 0) {
+    parts.push(`invert(${filters.invert}%)`);
+  }
+  
+  return parts.length > 0 ? parts.join(" ") : "none";
+}
+
 // Helper function to draw image with blend mode, transparency, effects, and transforms
 function drawImageWithEffects(
   ctx: CanvasRenderingContext2D,
@@ -162,11 +200,15 @@ function drawImageWithEffects(
   blendMode: BlendMode,
   transparencies: ImageTransparency[],
   visualEffects: VisualEffectsData,
-  imageTransforms: ImageTransformData[]
+  imageTransforms: ImageTransformData[],
+  filterSettings?: FilterSettings
 ) {
   const transform = getImageTransform(imageIndex, imageTransforms);
 
   ctx.save();
+  
+  // Apply filters
+  ctx.filter = createFilterString(filterSettings);
   
   // Apply blend mode and opacity
   ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
@@ -233,6 +275,7 @@ function drawLayout(
   canvasHeight: number,
   visualEffects: VisualEffectsData,
   imageTransforms: ImageTransformData[],
+  filterSettings?: FilterSettings,
   overlaySettings?: OverlaySettings,
   splitSettings?: SplitSettings,
   blendMode: BlendMode = "normal",
@@ -270,7 +313,8 @@ function drawLayout(
           blendMode,
           transparencies,
           visualEffects,
-          imageTransforms
+          imageTransforms,
+          filterSettings
         );
       });
       break;
@@ -305,7 +349,8 @@ function drawLayout(
           blendMode,
           transparencies,
           visualEffects,
-          imageTransforms
+          imageTransforms,
+          filterSettings
         );
       });
       break;
@@ -429,6 +474,7 @@ function drawLayout(
         const scaled1Height = img1.height * scale1;
 
         ctx.save();
+        ctx.filter = createFilterString(filterSettings);
         ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
         ctx.globalAlpha = getImageOpacity(0, transparencies);
         ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
@@ -449,6 +495,7 @@ function drawLayout(
         const y2 = canvasHeight - scaled2Height - padding * 2;
 
         ctx.save();
+        ctx.filter = createFilterString(filterSettings);
         ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
         ctx.globalAlpha = getImageOpacity(1, transparencies);
         ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
@@ -471,6 +518,7 @@ function drawLayout(
           const y3 = padding * 2;
 
           ctx.save();
+          ctx.filter = createFilterString(filterSettings);
           ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
           ctx.globalAlpha = getImageOpacity(2, transparencies);
           ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
@@ -506,7 +554,8 @@ function drawLayout(
           blendMode,
           transparencies,
           visualEffects,
-          imageTransforms
+          imageTransforms,
+          filterSettings
         );
 
         // Second image - top right
@@ -529,7 +578,8 @@ function drawLayout(
           blendMode,
           transparencies,
           visualEffects,
-          imageTransforms
+          imageTransforms,
+          filterSettings
         );
 
         // Third image - bottom right
@@ -584,7 +634,8 @@ function drawLayout(
           blendMode,
           transparencies,
           visualEffects,
-          imageTransforms
+          imageTransforms,
+          filterSettings
         );
 
         // Draw overlay image (second image) with transforms
@@ -607,6 +658,7 @@ function drawLayout(
         const centerY = canvasHeight / 2;
 
         ctx.save();
+        ctx.filter = createFilterString(filterSettings);
         ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
         // Combine overlay opacity with transparency setting
         ctx.globalAlpha = overlaySettings.opacity * getImageOpacity(1, transparencies);
@@ -659,6 +711,7 @@ function drawLayout(
 
         // Draw left image (clipped)
         ctx.save();
+        ctx.filter = createFilterString(filterSettings);
         ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
         ctx.globalAlpha = getImageOpacity(0, transparencies);
         ctx.beginPath();
@@ -669,6 +722,7 @@ function drawLayout(
 
         // Draw right image (clipped)
         ctx.save();
+        ctx.filter = createFilterString(filterSettings);
         ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
         ctx.globalAlpha = getImageOpacity(1, transparencies);
         ctx.beginPath();

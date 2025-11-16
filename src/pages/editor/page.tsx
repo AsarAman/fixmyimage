@@ -15,6 +15,7 @@ import TransparencyControls, { type ImageTransparency } from "./_components/Tran
 import CanvasSettings, { type CanvasSettingsData } from "./_components/CanvasSettings";
 import VisualEffects, { type VisualEffectsData } from "./_components/VisualEffects";
 import ImageTransform, { type ImageTransformData } from "./_components/ImageTransform";
+import Filters, { type FilterSettings } from "./_components/Filters";
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -47,6 +48,16 @@ function EditorInner() {
     margin: 20,
   });
   const [imageTransforms, setImageTransforms] = useState<ImageTransformData[]>([]);
+  const [filterSettings, setFilterSettings] = useState<FilterSettings>({
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    blur: 0,
+    hueRotate: 0,
+    grayscale: 0,
+    sepia: 0,
+    invert: 0,
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -144,10 +155,18 @@ function EditorInner() {
               />
             )}
 
+            {/* Filters */}
+            {images.length >= 1 && (
+              <Filters
+                settings={filterSettings}
+                onChange={setFilterSettings}
+              />
+            )}
+
             {images.length >= 2 && (
               <div className="pt-4">
                 <p className="text-sm text-muted-foreground text-center">
-                  Filters, undo/redo, and export options coming in next features!
+                  Undo/redo and export options coming in next features!
                 </p>
               </div>
             )}
@@ -161,6 +180,7 @@ function EditorInner() {
               canvasSettings={canvasSettings}
               visualEffects={visualEffects}
               imageTransforms={imageTransforms}
+              filterSettings={filterSettings}
               overlaySettings={overlaySettings}
               splitSettings={splitSettings}
               blendMode={blendMode}

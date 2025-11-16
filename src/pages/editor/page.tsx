@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save } from "lucide-react";
+import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
 import Canvas from "./_components/Canvas";
@@ -16,6 +19,9 @@ import CanvasSettings, { type CanvasSettingsData } from "./_components/CanvasSet
 import VisualEffects, { type VisualEffectsData } from "./_components/VisualEffects";
 import ImageTransform, { type ImageTransformData } from "./_components/ImageTransform";
 import Filters, { type FilterSettings } from "./_components/Filters";
+import ProjectsDialog from "./_components/ProjectsDialog";
+import SaveProjectDialog from "./_components/SaveProjectDialog";
+import { toast } from "sonner";
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -59,6 +65,87 @@ function EditorInner() {
     invert: 0,
   });
 
+  // Project management state
+  const [currentProjectId, setCurrentProjectId] = useState<Id<"projects"> | null>(null);
+  const [currentProjectName, setCurrentProjectName] = useState("");
+  const [projectsDialogOpen, setProjectsDialogOpen] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+
+  // Load project data if we have a project ID
+  const projectData = useQuery(
+    api.projects.get,
+    currentProjectId ? { projectId: currentProjectId } : "skip"
+  );
+
+  // Load project when projectData is available
+  useEffect(() => {
+    if (!projectData) return;
+
+    // Load images
+    const loadedImages: UploadedImage[] = projectData.images.map((img, index) => {
+      const imageUrl = projectData.imageUrls?.[index]?.url || "";
+      return {
+        file: new File([], "loaded-image"),
+        preview: imageUrl,
+        storageId: img.storageId,
+        order: img.order,
+      };
+    });
+    setImages(loadedImages);
+
+    // Load settings
+    const settings = projectData.settings;
+    setLayout(settings.layout as LayoutType);
+    setCanvasSettings({
+      width: settings.canvasWidth,
+      height: settings.canvasHeight,
+      backgroundColor: settings.backgroundColor,
+    });
+
+    if (settings.blendMode) setBlendMode(settings.blendMode as BlendMode);
+    if (settings.overlaySettings) setOverlaySettings(settings.overlaySettings);
+    if (settings.splitSettings) setSplitSettings(settings.splitSettings);
+    if (settings.transparencies) setTransparencies(settings.transparencies);
+    if (settings.visualEffects) setVisualEffects(settings.visualEffects);
+    if (settings.imageTransforms) setImageTransforms(settings.imageTransforms);
+    if (settings.filters) setFilterSettings(settings.filters);
+
+    toast.success("Project loaded");
+  }, [projectData]);
+
+  const generateProjectData = () => {
+    return {
+      images: images
+        .filter((img) => img.storageId)
+        .map((img) => ({
+          storageId: img.storageId as Id<"_storage">,
+          order: img.order,
+        })),
+      settings: {
+        layout,
+        canvasWidth: canvasSettings.width,
+        canvasHeight: canvasSettings.height,
+        backgroundColor: canvasSettings.backgroundColor,
+        blendMode,
+        overlaySettings,
+        splitSettings,
+        transparencies,
+        visualEffects,
+        imageTransforms,
+        filters: filterSettings,
+      },
+    };
+  };
+
+  const handleSaveProject = (projectId: Id<"projects">, name: string) => {
+    setCurrentProjectId(projectId);
+    setCurrentProjectName(name);
+  };
+
+  const handleLoadProject = (projectId: Id<"projects">) => {
+    setCurrentProjectId(projectId);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -74,9 +161,29 @@ function EditorInner() {
               <Layers className="h-5 w-5" />
               <h1 className="text-lg font-bold">Image Fusion Studio</h1>
             </div>
+            {currentProjectName && (
+              <span className="text-sm text-muted-foreground">
+                • {currentProjectName}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Editor</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setProjectsDialogOpen(true)}
+            >
+              <FolderOpen className="h-4 w-4 mr-2" />
+              Projects
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => setSaveDialogOpen(true)}
+            >
+              <Save className="h-4 w-4 mr-2" />
+              Save
+            </Button>
           </div>
         </div>
       </header>
@@ -189,6 +296,22 @@ function EditorInner() {
           </main>
         </div>
       </div>
+
+      {/* Dialogs */}
+      <ProjectsDialog
+        open={projectsDialogOpen}
+        onOpenChange={setProjectsDialogOpen}
+        onLoadProject={handleLoadProject}
+      />
+      
+      <SaveProjectDialog
+        open={saveDialogOpen}
+        onOpenChange={setSaveDialogOpen}
+        currentProjectId={currentProjectId}
+        currentProjectName={currentProjectName}
+        onSave={handleSaveProject}
+        generateProjectData={generateProjectData}
+      />
     </div>
   );
 }

@@ -91,9 +91,12 @@ export default function ExportDialog({
           images.map((img) => {
             return new Promise<HTMLImageElement>((resolve, reject) => {
               const imgElement = new Image();
-              imgElement.crossOrigin = "anonymous";
+              // Don't set crossOrigin for blob URLs - it prevents them from loading
               imgElement.onload = () => resolve(imgElement);
-              imgElement.onerror = reject;
+              imgElement.onerror = (error) => {
+                console.error("Failed to load image:", img.preview, error);
+                reject(error);
+              };
               imgElement.src = img.preview;
             });
           })

@@ -29,6 +29,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
+import { drawLayout } from "./canvas-utils";
 
 interface ExportDialogProps {
   open: boolean;
@@ -70,31 +71,49 @@ export default function ExportDialog({
 
   // Import the canvas drawing logic
   useEffect(() => {
-    if (!open || !canvasRef.current || images.length === 0) return;
+    console.log("ExportDialog useEffect triggered", {
+      open,
+      hasCanvas: !!canvasRef.current,
+      imageCount: images.length,
+      canvasSize: { width: canvasSettings.width, height: canvasSettings.height }
+    });
+
+    if (!open || !canvasRef.current || images.length === 0) {
+      console.log("ExportDialog: Skipping render - missing requirements");
+      return;
+    }
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      console.error("ExportDialog: Failed to get canvas context");
+      return;
+    }
 
     // Set canvas size
     canvas.width = canvasSettings.width;
     canvas.height = canvasSettings.height;
+    console.log("ExportDialog: Canvas sized to", canvas.width, "x", canvas.height);
 
     // Clear canvas with background color
     ctx.fillStyle = canvasSettings.backgroundColor;
     ctx.fillRect(0, 0, canvasSettings.width, canvasSettings.height);
+    console.log("ExportDialog: Canvas cleared with background", canvasSettings.backgroundColor);
 
     // Load and draw images
     const loadImages = async () => {
       try {
+        console.log("ExportDialog: Loading images...", images.map(img => img.preview));
         const imageElements = await Promise.all(
-          images.map((img) => {
+          images.map((img, index) => {
             return new Promise<HTMLImageElement>((resolve, reject) => {
               const imgElement = new Image();
-              // Don't set crossOrigin for blob URLs - it prevents them from loading
-              imgElement.onload = () => resolve(imgElement);
+              imgElement.onload = () => {
+                console.log(`ExportDialog: Image ${index} loaded successfully`);
+                resolve(imgElement);
+              };
               imgElement.onerror = (error) => {
-                console.error("Failed to load image:", img.preview, error);
+                console.error(`ExportDialog: Failed to load image ${index}:`, img.preview, error);
                 reject(error);
               };
               imgElement.src = img.preview;
@@ -102,8 +121,8 @@ export default function ExportDialog({
           })
         );
 
-        // Use the same drawing logic from Canvas component
-        const { drawLayout } = await import("./canvas-utils");
+        console.log("ExportDialog: All images loaded, drawing layout...");
+        // Draw the layout using the same logic as Canvas
         drawLayout(
           ctx,
           imageElements,
@@ -118,8 +137,9 @@ export default function ExportDialog({
           blendMode,
           transparencies
         );
+        console.log("ExportDialog: Layout drawn successfully");
       } catch (error) {
-        console.error("Failed to load images:", error);
+        console.error("ExportDialog: Failed to load images:", error);
         toast.error("Failed to generate preview");
       }
     };

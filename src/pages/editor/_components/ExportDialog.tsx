@@ -67,7 +67,15 @@ export default function ExportDialog({
   const [format, setFormat] = useState<ExportFormat>("png");
   const [quality, setQuality] = useState(92);
   const [isExporting, setIsExporting] = useState(false);
+  const [renderKey, setRenderKey] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Reset render key when dialog opens
+  useEffect(() => {
+    if (open) {
+      setRenderKey(0);
+    }
+  }, [open]);
 
   // Import the canvas drawing logic
   useEffect(() => {
@@ -75,6 +83,7 @@ export default function ExportDialog({
       open,
       hasCanvas: !!canvasRef.current,
       imageCount: images.length,
+      renderKey,
       canvasSize: { width: canvasSettings.width, height: canvasSettings.height }
     });
 
@@ -88,9 +97,9 @@ export default function ExportDialog({
       console.log("ExportDialog: Canvas not mounted yet, retrying in 50ms...");
       const timer = setTimeout(() => {
         if (canvasRef.current) {
-          console.log("ExportDialog: Canvas now available, rendering...");
-          // Trigger re-render by updating state
-          setFormat((f) => f);
+          console.log("ExportDialog: Canvas now available, incrementing renderKey...");
+          // Increment renderKey to trigger useEffect again
+          setRenderKey((k) => k + 1);
         }
       }, 50);
       return () => clearTimeout(timer);
@@ -170,6 +179,7 @@ export default function ExportDialog({
     splitSettings,
     blendMode,
     transparencies,
+    renderKey,
   ]);
 
   const handleExport = async () => {

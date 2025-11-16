@@ -22,6 +22,7 @@ import Filters, { type FilterSettings } from "./_components/Filters";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
+import SubscriptionBanner from "./_components/SubscriptionBanner";
 import { toast } from "sonner";
 
 function EditorInner() {
@@ -204,6 +205,8 @@ function EditorInner() {
         <div className="grid lg:grid-cols-[350px,1fr] gap-6">
           {/* Left Sidebar - Controls */}
           <aside className="space-y-6">
+            <SubscriptionBanner />
+
             <ImageUpload
               onImagesChange={setImages}
               maxImages={3}

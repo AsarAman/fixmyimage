@@ -6,7 +6,17 @@ export default defineSchema({
     tokenIdentifier: v.string(),
     name: v.optional(v.string()),
     email: v.optional(v.string()),
+    subscriptionTier: v.optional(v.union(v.literal("free"), v.literal("premium"))),
+    subscriptionStatus: v.optional(v.union(v.literal("active"), v.literal("cancelled"), v.literal("expired"))),
+    subscriptionExpiresAt: v.optional(v.number()),
   }).index("by_token", ["tokenIdentifier"]),
+
+  exports: defineTable({
+    userId: v.id("users"),
+    projectId: v.optional(v.id("projects")),
+    format: v.union(v.literal("png"), v.literal("jpeg")),
+    month: v.string(), // Format: "YYYY-MM"
+  }).index("by_user_and_month", ["userId", "month"]),
 
   projects: defineTable({
     userId: v.id("users"),

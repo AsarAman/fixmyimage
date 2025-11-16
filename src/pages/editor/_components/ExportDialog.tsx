@@ -18,7 +18,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, AlertCircle } from "lucide-react";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api.js";
 import type { UploadedImage } from "./ImageUpload";
 import type { LayoutType } from "./LayoutSelector";
 import type { OverlaySettings } from "./OverlayControls";
@@ -30,6 +32,7 @@ import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import { drawLayout } from "./canvas-utils";
+import UpgradeDialog from "./UpgradeDialog";
 
 interface ExportDialogProps {
   open: boolean;
@@ -68,7 +71,12 @@ export default function ExportDialog({
   const [quality, setQuality] = useState(92);
   const [isExporting, setIsExporting] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
+  const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Check export limits
+  const canExportData = useQuery(api.subscriptions.canExport);
+  const trackExport = useMutation(api.subscriptions.trackExport);
 
   // Reset render key when dialog opens
   useEffect(() => {
@@ -182,39 +190,95 @@ export default function ExportDialog({
     renderKey,
   ]);
 
+  // Add watermark to canvas for free users
+  const addWatermark = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+    ctx.save();
+    
+    // Add semi-transparent watermark text
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    
+    const text = "Image Fusion Studio - Free Version";
+    const x = width / 2;
+    const y = height - 40;
+    
+    // Add text shadow for visibility
+    ctx.shadowColor = "rgba(255, 255, 255, 0.3)";
+    ctx.shadowBlur = 4;
+    ctx.fillText(text, x, y);
+    
+    ctx.restore();
+  };
+
   const handleExport = async () => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !canExportData) return;
+
+    // Check if user can export
+    if (!canExportData.canExport) {
+      toast.error("Export limit reached. Please upgrade to premium.");
+      setUpgradeDialogOpen(true);
+      return;
+    }
 
     setIsExporting(true);
     try {
-      const canvas = canvasRef.current;
+      // Create a temporary canvas for export with watermark if needed
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = canvasSettings.width;
+      exportCanvas.height = canvasSettings.height;
+      const exportCtx = exportCanvas.getContext("2d");
       
+      if (!exportCtx) {
+        toast.error("Failed to create export canvas");
+        setIsExporting(false);
+        return;
+      }
+
+      // Copy the preview canvas to export canvas
+      exportCtx.drawImage(canvasRef.current, 0, 0);
+
+      // Add watermark for free users
+      if (!canExportData.isPremium) {
+        addWatermark(exportCtx, canvasSettings.width, canvasSettings.height);
+      }
+
       // Convert canvas to blob
       const mimeType = format === "png" ? "image/png" : "image/jpeg";
       const qualityValue = format === "jpeg" ? quality / 100 : undefined;
 
-      canvas.toBlob(
-        (blob) => {
+      exportCanvas.toBlob(
+        async (blob) => {
           if (!blob) {
             toast.error("Failed to export image");
             setIsExporting(false);
             return;
           }
 
-          // Create download link
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          const fileName = `${projectName.toLowerCase().replace(/\s+/g, "-")}.${format}`;
-          link.href = url;
-          link.download = fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
+          try {
+            // Track the export
+            await trackExport({ format });
 
-          toast.success(`Image exported as ${fileName}`);
-          setIsExporting(false);
-          onOpenChange(false);
+            // Create download link
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const fileName = `${projectName.toLowerCase().replace(/\s+/g, "-")}.${format}`;
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            toast.success(`Image exported as ${fileName}`);
+            setIsExporting(false);
+            onOpenChange(false);
+          } catch (error) {
+            console.error("Track export error:", error);
+            toast.error("Failed to track export");
+            setIsExporting(false);
+          }
         },
         mimeType,
         qualityValue
@@ -313,13 +377,28 @@ export default function ExportDialog({
               <p className="font-medium">{estimatedSize()}</p>
             </div>
           </div>
+
+          {/* Free tier warning */}
+          {canExportData && !canExportData.isPremium && (
+            <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle className="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
+              <div className="flex-1 text-sm">
+                <p className="font-medium text-orange-900 dark:text-orange-100 mb-1">
+                  Free Version Watermark
+                </p>
+                <p className="text-orange-800 dark:text-orange-200 text-xs">
+                  Exported images will include a watermark. Upgrade to premium to remove it.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleExport} disabled={isExporting || images.length === 0}>
+          <Button onClick={handleExport} disabled={isExporting || images.length === 0 || !canExportData}>
             {isExporting ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -334,6 +413,11 @@ export default function ExportDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <UpgradeDialog
+        open={upgradeDialogOpen}
+        onOpenChange={setUpgradeDialogOpen}
+      />
     </Dialog>
   );
 }

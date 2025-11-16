@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api.js";
+import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
+import { SignInButton } from "@/components/ui/signin";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ShieldCheck, Users, FolderOpen, Download, ArrowLeft, TrendingUp } from "lucide-react";
+import UsersTable from "./_components/UsersTable";
+import PlatformStats from "./_components/PlatformStats";
+
+function AdminDashboardInner() {
+  const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
+
+  if (isAdmin === undefined) {
+    return (
+      <div className="min-h-screen bg-background p-8">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <Skeleton className="h-12 w-64" />
+          <div className="grid gap-6 md:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+          <Skeleton className="h-96" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" asChild>
+              <Link to="/">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5" />
+              <h1 className="text-lg font-bold">Admin Dashboard</h1>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-8 space-y-8">
+        <div>
+          <h2 className="text-3xl font-bold mb-2">Platform Overview</h2>
+          <p className="text-muted-foreground">
+            Manage users, subscriptions, and monitor platform activity
+          </p>
+        </div>
+
+        <PlatformStats />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>User Management</CardTitle>
+            <CardDescription>
+              View and manage all users and their subscriptions
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <UsersTable />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminDashboard() {
+  return (
+    <>
+      <Unauthenticated>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Card className="max-w-md w-full">
+            <CardHeader>
+              <CardTitle>Admin Access Required</CardTitle>
+              <CardDescription>
+                Please sign in to access the admin dashboard
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SignInButton />
+            </CardContent>
+          </Card>
+        </div>
+      </Unauthenticated>
+      <AuthLoading>
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Skeleton className="h-96 w-full max-w-4xl" />
+        </div>
+      </AuthLoading>
+      <Authenticated>
+        <AdminDashboardInner />
+      </Authenticated>
+    </>
+  );
+}

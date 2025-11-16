@@ -1,8 +1,25 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Authenticated, Unauthenticated } from "convex/react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
-import { Layers, Sparkles, Download, Zap } from "lucide-react";
+import { Layers, Sparkles, Download, Zap, ShieldCheck } from "lucide-react";
+
+function AdminLink() {
+  const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
+
+  if (!isAdmin) return null;
+
+  return (
+    <Button variant="outline" size="sm" asChild>
+      <Link to="/admin">
+        <ShieldCheck className="h-4 w-4 mr-2" />
+        Admin
+      </Link>
+    </Button>
+  );
+}
 
 export default function Index() {
   return (
@@ -16,6 +33,7 @@ export default function Index() {
           </div>
           <div className="flex items-center gap-4">
             <Authenticated>
+              <AdminLink />
               <Button asChild>
                 <Link to="/editor">Open Editor</Link>
               </Button>

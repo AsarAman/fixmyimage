@@ -9,6 +9,7 @@ export default defineSchema({
     subscriptionTier: v.optional(v.union(v.literal("free"), v.literal("premium"))),
     subscriptionStatus: v.optional(v.union(v.literal("active"), v.literal("cancelled"), v.literal("expired"))),
     subscriptionExpiresAt: v.optional(v.number()),
+    role: v.optional(v.union(v.literal("user"), v.literal("admin"))),
   }).index("by_token", ["tokenIdentifier"]),
 
   exports: defineTable({

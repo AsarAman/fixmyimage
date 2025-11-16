@@ -6,7 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers, FolderOpen, Save, Download } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
@@ -24,6 +24,21 @@ import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
 import SubscriptionBanner from "./_components/SubscriptionBanner";
 import { toast } from "sonner";
+
+function AdminLink() {
+  const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
+
+  if (!isAdmin) return null;
+
+  return (
+    <Button variant="ghost" size="sm" asChild>
+      <Link to="/admin">
+        <ShieldCheck className="h-4 w-4 mr-2" />
+        Admin
+      </Link>
+    </Button>
+  );
+}
 
 function EditorInner() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -171,6 +186,7 @@ function EditorInner() {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <AdminLink />
             <Button
               variant="outline"
               size="sm"

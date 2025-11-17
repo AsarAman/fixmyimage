@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo, FilePlus } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import { useHistory } from "@/hooks/use-history";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
@@ -416,6 +416,14 @@ function EditorInner() {
     setCurrentProjectId(projectId);
   };
 
+  const handleNewProject = () => {
+    // Reset to initial state
+    setEditorState(initialState);
+    setCurrentProjectId(null);
+    setCurrentProjectName("");
+    toast.success("New project created");
+  };
+
   const handleApplyTemplate = (template: TemplateSettings) => {
     // Apply all template settings at once
     const newState = { ...editorState };
@@ -517,6 +525,33 @@ function EditorInner() {
               </Tooltip>
             </div>
 
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNewProject}
+                  className="hidden sm:flex"
+                >
+                  <FilePlus className="h-4 w-4 mr-2" />
+                  New
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Create new project</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleNewProject}
+                  className="sm:hidden h-7 w-7"
+                >
+                  <FilePlus className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Create new project</TooltipContent>
+            </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

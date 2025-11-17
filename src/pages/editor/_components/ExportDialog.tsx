@@ -31,7 +31,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
-import { drawLayout, drawTextLayers, type TextLayer } from "./canvas-utils";
+import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
 import UpgradeDialog from "./UpgradeDialog";
 
 interface ExportDialogProps {
@@ -48,6 +48,7 @@ interface ExportDialogProps {
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
+  stickerLayers?: StickerLayer[];
   projectName?: string;
 }
 
@@ -67,6 +68,7 @@ export default function ExportDialog({
   blendMode = "normal",
   transparencies = [],
   textLayers = [],
+  stickerLayers = [],
   projectName = "image-fusion",
 }: ExportDialogProps) {
   const [format, setFormat] = useState<ExportFormat>("png");
@@ -177,6 +179,13 @@ export default function ExportDialog({
           drawTextLayers(ctx, textLayers, canvasSettings.width, canvasSettings.height);
           console.log("ExportDialog: Text layers drawn successfully");
         }
+
+        // Draw sticker layers on top
+        if (stickerLayers.length > 0) {
+          console.log("ExportDialog: Drawing sticker layers...");
+          drawStickerLayers(ctx, stickerLayers, canvasSettings.width, canvasSettings.height);
+          console.log("ExportDialog: Sticker layers drawn successfully");
+        }
       } catch (error) {
         console.error("ExportDialog: Failed to load images:", error);
         toast.error("Failed to generate preview");
@@ -197,6 +206,7 @@ export default function ExportDialog({
     blendMode,
     transparencies,
     textLayers,
+    stickerLayers,
     renderKey,
   ]);
 

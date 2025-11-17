@@ -733,3 +733,53 @@ export function drawTextLayers(
     ctx.restore();
   });
 }
+
+// Sticker Layer Interface
+export interface StickerLayer {
+  id: string;
+  type: string;
+  emoji: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  opacity: number;
+  zIndex: number;
+}
+
+// Function to draw sticker layers on canvas
+export function drawStickerLayers(
+  ctx: CanvasRenderingContext2D,
+  stickerLayers: StickerLayer[],
+  canvasWidth: number,
+  canvasHeight: number
+) {
+  // Sort by zIndex to draw in correct order
+  const sortedLayers = [...stickerLayers].sort((a, b) => a.zIndex - b.zIndex);
+  
+  sortedLayers.forEach((layer) => {
+    ctx.save();
+
+    // Calculate position (percentage to pixels)
+    const x = (layer.x / 100) * canvasWidth;
+    const y = (layer.y / 100) * canvasHeight;
+
+    // Set opacity
+    ctx.globalAlpha = layer.opacity;
+
+    // Move to position and rotate
+    ctx.translate(x, y);
+    ctx.rotate((layer.rotation * Math.PI) / 180);
+
+    // Set font size for emoji
+    ctx.font = `${layer.height}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Draw emoji/sticker
+    ctx.fillText(layer.emoji, 0, 0);
+
+    ctx.restore();
+  });
+}

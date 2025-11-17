@@ -10,7 +10,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
-import { drawLayout, drawTextLayers, type TextLayer } from "./canvas-utils";
+import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -24,6 +24,7 @@ interface CanvasProps {
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
+  stickerLayers?: StickerLayer[];
 }
 
 export default function Canvas({
@@ -38,6 +39,7 @@ export default function Canvas({
   blendMode = "normal",
   transparencies = [],
   textLayers = [],
+  stickerLayers = [],
 }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -88,10 +90,15 @@ export default function Canvas({
       if (textLayers.length > 0) {
         drawTextLayers(ctx, textLayers, canvasSettings.width, canvasSettings.height);
       }
+
+      // Draw sticker layers on top
+      if (stickerLayers.length > 0) {
+        drawStickerLayers(ctx, stickerLayers, canvasSettings.width, canvasSettings.height);
+      }
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
 
   if (images.length === 0) {
     return (

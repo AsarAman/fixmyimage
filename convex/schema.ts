@@ -109,6 +109,18 @@ export default defineSchema({
         shadowOffsetY: v.number(),
         shadowColor: v.string(),
       }))),
+      stickerLayers: v.optional(v.array(v.object({
+        id: v.string(),
+        type: v.string(),
+        emoji: v.string(),
+        x: v.number(),
+        y: v.number(),
+        width: v.number(),
+        height: v.number(),
+        rotation: v.number(),
+        opacity: v.number(),
+        zIndex: v.number(),
+      }))),
     }),
   }).index("by_user", ["userId"]),
 });

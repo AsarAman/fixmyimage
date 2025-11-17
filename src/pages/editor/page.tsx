@@ -20,6 +20,7 @@ import VisualEffects, { type VisualEffectsData } from "./_components/VisualEffec
 import ImageTransform, { type ImageTransformData } from "./_components/ImageTransform";
 import Filters, { type FilterSettings } from "./_components/Filters";
 import TextLayers, { type TextLayer } from "./_components/TextLayers";
+import Stickers, { type StickerLayer } from "./_components/Stickers";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -83,6 +84,7 @@ function EditorInner() {
     invert: 0,
   });
   const [textLayers, setTextLayers] = useState<TextLayer[]>([]);
+  const [stickerLayers, setStickerLayers] = useState<StickerLayer[]>([]);
 
   // Project management state
   const [currentProjectId, setCurrentProjectId] = useState<Id<"projects"> | null>(null);
@@ -130,6 +132,7 @@ function EditorInner() {
     if (settings.imageTransforms) setImageTransforms(settings.imageTransforms);
     if (settings.filters) setFilterSettings(settings.filters);
     if (settings.textLayers) setTextLayers(settings.textLayers as TextLayer[]);
+    if (settings.stickerLayers) setStickerLayers(settings.stickerLayers as StickerLayer[]);
 
     toast.success("Project loaded");
   }, [projectData]);
@@ -155,6 +158,7 @@ function EditorInner() {
         imageTransforms,
         filters: filterSettings,
         textLayers,
+        stickerLayers,
       },
     };
   };
@@ -269,6 +273,7 @@ function EditorInner() {
             blendMode={blendMode}
             transparencies={transparencies}
             textLayers={textLayers}
+            stickerLayers={stickerLayers}
           />
 
           {/* Controls Section */}
@@ -363,6 +368,14 @@ function EditorInner() {
                 onChange={setTextLayers}
               />
             </div>
+
+            {/* Stickers */}
+            <div className="md:col-span-2 lg:col-span-3">
+              <Stickers
+                stickerLayers={stickerLayers}
+                onChange={setStickerLayers}
+              />
+            </div>
           </div>
 
           {/* Export Button */}
@@ -412,6 +425,7 @@ function EditorInner() {
         blendMode={blendMode}
         transparencies={transparencies}
         textLayers={textLayers}
+        stickerLayers={stickerLayers}
         projectName={currentProjectName || "image-fusion"}
       />
     </div>

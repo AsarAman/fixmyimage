@@ -61,6 +61,9 @@ export default defineSchema({
         scale: v.number(),
         rotation: v.number(),
       })),
+      splitSettings: v.optional(v.object({
+        splitPosition: v.number(),
+      })),
       transparencies: v.optional(v.array(v.object({
         imageIndex: v.number(),
         opacity: v.number(),

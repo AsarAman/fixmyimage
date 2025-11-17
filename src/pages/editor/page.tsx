@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import { useHistory } from "@/hooks/use-history";
@@ -446,11 +447,16 @@ function EditorInner() {
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Button variant="ghost" size="icon" asChild className="shrink-0">
-              <Link to="/">
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" asChild className="shrink-0">
+                  <Link to="/">
+                    <ArrowLeft className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Back to Home</TooltipContent>
+            </Tooltip>
             <div className="flex items-center gap-2 min-w-0">
               <Layers className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <h1 className="text-sm sm:text-lg font-bold truncate">
@@ -468,100 +474,148 @@ function EditorInner() {
             
             {/* Undo/Redo buttons */}
             <div className="flex items-center gap-1 border-r pr-1 sm:pr-2 mr-1 sm:mr-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={undo}
-                disabled={!canUndo}
-                title="Undo (Ctrl+Z)"
-                className="h-8 w-8"
-              >
-                <Undo className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={redo}
-                disabled={!canRedo}
-                title="Redo (Ctrl+Y)"
-                className="h-8 w-8"
-              >
-                <Redo className="h-4 w-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={undo}
+                    disabled={!canUndo}
+                    className="h-8 w-8"
+                  >
+                    <Undo className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={redo}
+                    disabled={!canRedo}
+                    className="h-8 w-8"
+                  >
+                    <Redo className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
+              </Tooltip>
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setProjectsDialogOpen(true)}
-              className="hidden sm:flex"
-            >
-              <FolderOpen className="h-4 w-4 mr-2" />
-              Projects
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setProjectsDialogOpen(true)}
-              className="sm:hidden"
-            >
-              <FolderOpen className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSaveDialogOpen(true)}
-              className="hidden sm:flex"
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setSaveDialogOpen(true)}
-              className="sm:hidden"
-            >
-              <Save className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => setExportDialogOpen(true)}
-              disabled={images.length === 0}
-              className="hidden sm:flex"
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
-            <Button
-              variant="default"
-              size="icon"
-              onClick={() => setExportDialogOpen(true)}
-              disabled={images.length === 0}
-              className="sm:hidden"
-            >
-              <Download className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShareDialogOpen(true)}
-              disabled={images.length === 0}
-              className="hidden sm:flex"
-            >
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setShareDialogOpen(true)}
-              disabled={images.length === 0}
-              className="sm:hidden"
-            >
-              <Share2 className="h-4 w-4" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setProjectsDialogOpen(true)}
+                  className="hidden sm:flex"
+                >
+                  <FolderOpen className="h-4 w-4 mr-2" />
+                  Projects
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Open existing project</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setProjectsDialogOpen(true)}
+                  className="sm:hidden"
+                >
+                  <FolderOpen className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Open existing project</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSaveDialogOpen(true)}
+                  className="hidden sm:flex"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  Save
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Save current project</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setSaveDialogOpen(true)}
+                  className="sm:hidden"
+                >
+                  <Save className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Save current project</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => setExportDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="hidden sm:flex"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Export
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Export as image or video</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="default"
+                  size="icon"
+                  onClick={() => setExportDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="sm:hidden"
+                >
+                  <Download className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Export as image or video</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShareDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="hidden sm:flex"
+                >
+                  <Share2 className="h-4 w-4 mr-2" />
+                  Share
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Share to social media</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setShareDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="sm:hidden"
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Share to social media</TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </header>

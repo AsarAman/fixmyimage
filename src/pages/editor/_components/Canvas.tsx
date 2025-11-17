@@ -11,6 +11,7 @@ import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { CropData } from "./CropTool";
+import type { ImageMask } from "./ImageMasks";
 import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
 
 interface CanvasProps {
@@ -20,6 +21,7 @@ interface CanvasProps {
   visualEffects: VisualEffectsData;
   imageTransforms: ImageTransformData[];
   crops?: CropData[];
+  masks?: ImageMask[];
   filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
@@ -36,6 +38,7 @@ export default function Canvas({
   visualEffects,
   imageTransforms,
   crops = [],
+  masks = [],
   filterSettings,
   overlaySettings,
   splitSettings,
@@ -83,6 +86,7 @@ export default function Canvas({
         visualEffects,
         imageTransforms,
         crops,
+        masks,
         filterSettings,
         overlaySettings,
         splitSettings,

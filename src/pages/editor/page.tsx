@@ -24,6 +24,7 @@ import TextLayers, { type TextLayer } from "./_components/TextLayers";
 import Stickers, { type StickerLayer } from "./_components/Stickers";
 import Templates, { type TemplateSettings } from "./_components/Templates";
 import CropTool, { type CropData } from "./_components/CropTool";
+import ImageMasks, { type ImageMask } from "./_components/ImageMasks";
 import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
@@ -44,6 +45,7 @@ interface EditorState {
   visualEffects: VisualEffectsData;
   imageTransforms: ImageTransformData[];
   crops: CropData[];
+  masks: ImageMask[];
   filterSettings: FilterSettings;
   textLayers: TextLayer[];
   stickerLayers: StickerLayer[];
@@ -99,6 +101,7 @@ function EditorInner() {
     },
     imageTransforms: [],
     crops: [],
+    masks: [],
     filterSettings: {
       brightness: 100,
       contrast: 100,
@@ -142,6 +145,7 @@ function EditorInner() {
   const visualEffects = editorState.visualEffects;
   const imageTransforms = editorState.imageTransforms;
   const crops = editorState.crops;
+  const masks = editorState.masks;
   const filterSettings = editorState.filterSettings;
   const textLayers = editorState.textLayers;
   const stickerLayers = editorState.stickerLayers;
@@ -214,6 +218,13 @@ function EditorInner() {
   const setCrops = useCallback(
     (crops: CropData[]) => {
       setEditorState({ ...editorState, crops });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setMasks = useCallback(
+    (masks: ImageMask[]) => {
+      setEditorState({ ...editorState, masks });
     },
     [editorState, setEditorState]
   );
@@ -322,6 +333,7 @@ function EditorInner() {
       visualEffects: settings.visualEffects || editorState.visualEffects,
       imageTransforms: settings.imageTransforms || [],
       crops: (settings.crops as CropData[]) || [],
+      masks: (settings.masks as ImageMask[]) || [],
       filterSettings: settings.filters || editorState.filterSettings,
       textLayers: (settings.textLayers as TextLayer[]) || [],
       stickerLayers: (settings.stickerLayers as StickerLayer[]) || [],
@@ -352,6 +364,7 @@ function EditorInner() {
         visualEffects,
         imageTransforms,
         crops,
+        masks,
         filters: filterSettings,
         textLayers,
         stickerLayers,
@@ -599,6 +612,15 @@ function EditorInner() {
                 />
               )}
 
+              {/* Image Masks */}
+              {images.length >= 1 && (
+                <ImageMasks
+                  imageCount={images.length}
+                  masks={masks}
+                  onChange={setMasks}
+                />
+              )}
+
               {/* Overlay Controls */}
               {layout === "overlay" && images.length >= 2 && (
                 <OverlayControls
@@ -698,6 +720,7 @@ function EditorInner() {
               visualEffects={visualEffects}
               imageTransforms={imageTransforms}
               crops={crops}
+              masks={masks}
               filterSettings={filterSettings}
               overlaySettings={overlaySettings}
               splitSettings={splitSettings}
@@ -750,6 +773,7 @@ function EditorInner() {
         visualEffects={visualEffects}
         imageTransforms={imageTransforms}
         crops={crops}
+        masks={masks}
         filterSettings={filterSettings}
         overlaySettings={overlaySettings}
         splitSettings={splitSettings}
@@ -769,6 +793,7 @@ function EditorInner() {
         visualEffects={visualEffects}
         imageTransforms={imageTransforms}
         crops={crops}
+        masks={masks}
         filterSettings={filterSettings}
         overlaySettings={overlaySettings}
         splitSettings={splitSettings}

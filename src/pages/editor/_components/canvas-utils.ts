@@ -7,6 +7,7 @@ import type { FilterSettings } from "./Filters";
 import type { OverlaySettings } from "./OverlayControls";
 import type { SplitSettings } from "./SplitControls";
 import type { CropData } from "./CropTool";
+import type { ImageMask } from "./ImageMasks";
 
 // Helper function to get blend mode for canvas
 function getCanvasBlendMode(mode: BlendMode): GlobalCompositeOperation {
@@ -93,7 +94,183 @@ function getImageCrop(
   );
 }
 
-// Helper function to draw image with blend mode, transparency, effects, transforms, and crop
+// Helper to get mask for an image
+function getImageMask(
+  imageIndex: number,
+  masks: ImageMask[]
+): ImageMask | null {
+  return masks.find((m) => m.imageIndex === imageIndex) || null;
+}
+
+// Helper to create shape mask path
+function createShapeMaskPath(
+  ctx: CanvasRenderingContext2D,
+  shape: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+) {
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
+  const radius = Math.min(width, height) / 2;
+
+  ctx.beginPath();
+
+  switch (shape) {
+    case "circle":
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      break;
+
+    case "square":
+      ctx.rect(x, y, width, height);
+      break;
+
+    case "heart": {
+      // Heart shape
+      const topCurveHeight = height * 0.3;
+      ctx.moveTo(centerX, y + topCurveHeight);
+      // Top left curve
+      ctx.bezierCurveTo(
+        centerX, y,
+        x, y,
+        x, y + topCurveHeight
+      );
+      // Bottom left curve
+      ctx.bezierCurveTo(
+        x, y + (height + topCurveHeight) / 2,
+        centerX, y + (height + topCurveHeight) / 1.5,
+        centerX, y + height
+      );
+      // Bottom right curve
+      ctx.bezierCurveTo(
+        centerX, y + (height + topCurveHeight) / 1.5,
+        x + width, y + (height + topCurveHeight) / 2,
+        x + width, y + topCurveHeight
+      );
+      // Top right curve
+      ctx.bezierCurveTo(
+        x + width, y,
+        centerX, y,
+        centerX, y + topCurveHeight
+      );
+      break;
+    }
+
+    case "star": {
+      // 5-pointed star
+      const spikes = 5;
+      const outerRadius = radius;
+      const innerRadius = radius * 0.5;
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+
+      ctx.moveTo(centerX, centerY - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        // Outer point
+        let x1 = centerX + Math.cos(rot) * outerRadius;
+        let y1 = centerY + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x1, y1);
+        rot += step;
+
+        // Inner point
+        x1 = centerX + Math.cos(rot) * innerRadius;
+        y1 = centerY + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x1, y1);
+        rot += step;
+      }
+      ctx.lineTo(centerX, centerY - outerRadius);
+      break;
+    }
+
+    case "pentagon": {
+      // Regular pentagon
+      const sides = 5;
+      const angle = (Math.PI * 2) / sides;
+      const startAngle = -Math.PI / 2;
+      
+      for (let i = 0; i <= sides; i++) {
+        const x1 = centerX + radius * Math.cos(startAngle + i * angle);
+        const y1 = centerY + radius * Math.sin(startAngle + i * angle);
+        if (i === 0) {
+          ctx.moveTo(x1, y1);
+        } else {
+          ctx.lineTo(x1, y1);
+        }
+      }
+      break;
+    }
+
+    case "hexagon": {
+      // Regular hexagon
+      const sides = 6;
+      const angle = (Math.PI * 2) / sides;
+      const startAngle = 0;
+      
+      for (let i = 0; i <= sides; i++) {
+        const x1 = centerX + radius * Math.cos(startAngle + i * angle);
+        const y1 = centerY + radius * Math.sin(startAngle + i * angle);
+        if (i === 0) {
+          ctx.moveTo(x1, y1);
+        } else {
+          ctx.lineTo(x1, y1);
+        }
+      }
+      break;
+    }
+
+    default:
+      // No mask
+      ctx.rect(x, y, width, height);
+  }
+
+  ctx.closePath();
+}
+
+// Helper to create gradient mask
+function createGradientMask(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  direction: string,
+  startOpacity: number,
+  endOpacity: number
+): CanvasGradient {
+  let gradient: CanvasGradient;
+
+  switch (direction) {
+    case "horizontal":
+      gradient = ctx.createLinearGradient(x, y, x + width, y);
+      break;
+    case "vertical":
+      gradient = ctx.createLinearGradient(x, y, x, y + height);
+      break;
+    case "diagonal":
+      gradient = ctx.createLinearGradient(x, y, x + width, y + height);
+      break;
+    case "radial":
+      gradient = ctx.createRadialGradient(
+        x + width / 2,
+        y + height / 2,
+        0,
+        x + width / 2,
+        y + height / 2,
+        Math.max(width, height) / 2
+      );
+      break;
+    default:
+      gradient = ctx.createLinearGradient(x, y, x + width, y);
+  }
+
+  gradient.addColorStop(0, `rgba(0, 0, 0, ${startOpacity})`);
+  gradient.addColorStop(1, `rgba(0, 0, 0, ${endOpacity})`);
+
+  return gradient;
+}
+
+// Helper function to draw image with blend mode, transparency, effects, transforms, crop, and masks
 function drawImageWithEffects(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -107,10 +284,12 @@ function drawImageWithEffects(
   visualEffects: VisualEffectsData,
   imageTransforms: ImageTransformData[],
   crops: CropData[],
+  masks: ImageMask[],
   filterSettings?: FilterSettings
 ) {
   const transform = getImageTransform(imageIndex, imageTransforms);
   const crop = getImageCrop(imageIndex, crops);
+  const mask = getImageMask(imageIndex, masks);
 
   ctx.save();
   
@@ -146,6 +325,49 @@ function drawImageWithEffects(
   const sWidth = (crop.width / 100) * img.naturalWidth;
   const sHeight = (crop.height / 100) * img.naturalHeight;
 
+  // Apply shape mask if exists
+  if (mask && mask.shape !== "none") {
+    ctx.save();
+    
+    // Apply feather effect with shadow blur
+    if (mask.feather > 0) {
+      ctx.shadowBlur = mask.feather;
+      ctx.shadowColor = "rgba(0, 0, 0, 1)";
+    }
+
+    // Create mask path
+    createShapeMaskPath(ctx, mask.shape, -width / 2, -height / 2, width, height);
+    
+    if (mask.invert) {
+      // Invert mask by clipping to everything except the shape
+      ctx.rect(-width * 2, -height * 2, width * 4, height * 4);
+      ctx.clip("evenodd");
+    } else {
+      ctx.clip();
+    }
+    
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    ctx.save();
+    
+    // Re-apply transformations after clip
+    ctx.translate(centerX, centerY);
+    ctx.rotate((transform.rotation * Math.PI) / 180);
+    ctx.scale(
+      transform.flipHorizontal ? -1 : 1,
+      transform.flipVertical ? -1 : 1
+    );
+    
+    // Re-create clip
+    createShapeMaskPath(ctx, mask.shape, -width / 2, -height / 2, width, height);
+    if (mask.invert) {
+      ctx.rect(-width * 2, -height * 2, width * 4, height * 4);
+      ctx.clip("evenodd");
+    } else {
+      ctx.clip();
+    }
+  }
+
   // Draw with border and corner radius
   if (visualEffects.cornerRadius > 0 || visualEffects.borderWidth > 0) {
     const radius = visualEffects.cornerRadius;
@@ -177,6 +399,22 @@ function drawImageWithEffects(
     ctx.drawImage(img, sx, sy, sWidth, sHeight, -width / 2, -height / 2, width, height);
   }
 
+  // Apply gradient mask if enabled
+  if (mask && mask.gradientEnabled) {
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = createGradientMask(
+      ctx,
+      -width / 2,
+      -height / 2,
+      width,
+      height,
+      mask.gradientDirection,
+      mask.gradientStart / 100,
+      mask.gradientEnd / 100
+    );
+    ctx.fillRect(-width / 2, -height / 2, width, height);
+  }
+
   ctx.restore();
 }
 
@@ -189,6 +427,7 @@ export function drawLayout(
   visualEffects: VisualEffectsData,
   imageTransforms: ImageTransformData[],
   crops: CropData[],
+  masks: ImageMask[],
   filterSettings?: FilterSettings,
   overlaySettings?: OverlaySettings,
   splitSettings?: SplitSettings,
@@ -229,6 +468,7 @@ export function drawLayout(
           visualEffects,
           imageTransforms,
           crops,
+          masks,
           filterSettings
         );
       });
@@ -266,6 +506,7 @@ export function drawLayout(
           visualEffects,
           imageTransforms,
           crops,
+          masks,
           filterSettings
         );
       });
@@ -326,6 +567,7 @@ export function drawLayout(
           visualEffects,
           imageTransforms,
           crops,
+          masks,
           filterSettings
         );
       });
@@ -382,7 +624,53 @@ export function drawLayout(
           const sWidth = (crop.width / 100) * img.naturalWidth;
           const sHeight = (crop.height / 100) * img.naturalHeight;
           
+          // Apply shape mask if exists
+          const mask = getImageMask(index, masks);
+          if (mask && mask.shape !== "none") {
+            ctx.save();
+            if (mask.feather > 0) {
+              ctx.shadowBlur = mask.feather;
+              ctx.shadowColor = "rgba(0, 0, 0, 1)";
+            }
+            createShapeMaskPath(ctx, mask.shape, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
+            if (mask.invert) {
+              ctx.rect(-scaledWidth * 2, -scaledHeight * 2, scaledWidth * 4, scaledHeight * 4);
+              ctx.clip("evenodd");
+            } else {
+              ctx.clip();
+            }
+            ctx.shadowBlur = 0;
+            ctx.restore();
+            ctx.save();
+            ctx.translate(x + scaledWidth / 2, y + scaledHeight / 2);
+            ctx.rotate((pos.rotation * Math.PI) / 180);
+            createShapeMaskPath(ctx, mask.shape, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
+            if (mask.invert) {
+              ctx.rect(-scaledWidth * 2, -scaledHeight * 2, scaledWidth * 4, scaledHeight * 4);
+              ctx.clip("evenodd");
+            } else {
+              ctx.clip();
+            }
+          }
+          
           ctx.drawImage(img, sx, sy, sWidth, sHeight, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
+          
+          // Apply gradient mask if enabled
+          if (mask && mask.gradientEnabled) {
+            ctx.globalCompositeOperation = "destination-in";
+            ctx.fillStyle = createGradientMask(
+              ctx,
+              -scaledWidth / 2,
+              -scaledHeight / 2,
+              scaledWidth,
+              scaledHeight,
+              mask.gradientDirection,
+              mask.gradientStart / 100,
+              mask.gradientEnd / 100
+            );
+            ctx.fillRect(-scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
+          }
+          
           ctx.restore();
         });
       }
@@ -413,6 +701,7 @@ export function drawLayout(
           visualEffects,
           imageTransforms,
           crops,
+          masks,
           filterSettings
         );
 
@@ -446,6 +735,7 @@ export function drawLayout(
             visualEffects,
             imageTransforms,
             crops,
+            masks,
             filterSettings
           );
         });
@@ -480,6 +770,7 @@ export function drawLayout(
           visualEffects,
           imageTransforms,
           crops,
+          masks,
           filterSettings
         );
 

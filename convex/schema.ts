@@ -87,6 +87,30 @@ export default defineSchema({
         width: v.number(),
         height: v.number(),
       }))),
+      masks: v.optional(v.array(v.object({
+        imageIndex: v.number(),
+        shape: v.union(
+          v.literal("none"),
+          v.literal("circle"),
+          v.literal("heart"),
+          v.literal("star"),
+          v.literal("pentagon"),
+          v.literal("hexagon"),
+          v.literal("square")
+        ),
+        customPath: v.optional(v.string()),
+        gradientEnabled: v.boolean(),
+        gradientDirection: v.union(
+          v.literal("horizontal"),
+          v.literal("vertical"),
+          v.literal("radial"),
+          v.literal("diagonal")
+        ),
+        gradientStart: v.number(),
+        gradientEnd: v.number(),
+        feather: v.number(),
+        invert: v.boolean(),
+      }))),
       filters: v.optional(v.object({
         brightness: v.number(),
         contrast: v.number(),

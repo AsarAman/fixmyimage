@@ -250,192 +250,122 @@ export function drawLayout(
     }
 
     case "grid": {
-      // Grid layout
-      if (images.length === 2) {
-        // 2 images: side by side
-        const imageWidth = (canvasWidth - padding * 3) / 2;
-        const imageHeight = canvasHeight - padding * 2;
-
-        images.forEach((img, index) => {
-          const x = padding + index * (imageWidth + padding);
-          const y = padding;
-
-          const scale = Math.min(imageWidth / img.width, imageHeight / img.height);
-          const scaledWidth = img.width * scale;
-          const scaledHeight = img.height * scale;
-
-          const offsetX = (imageWidth - scaledWidth) / 2;
-          const offsetY = (imageHeight - scaledHeight) / 2;
-
-          drawImageWithEffects(
-            ctx,
-            img,
-            x + offsetX,
-            y + offsetY,
-            scaledWidth,
-            scaledHeight,
-            index,
-            blendMode,
-            transparencies,
-            visualEffects,
-            imageTransforms,
-            filterSettings
-          );
-        });
-      } else if (images.length === 3) {
-        // 3 images: 2 on top, 1 on bottom
-        const topImageWidth = (canvasWidth - padding * 3) / 2;
-        const topImageHeight = (canvasHeight - padding * 3) / 2;
-        const bottomImageWidth = canvasWidth - padding * 2;
-        const bottomImageHeight = (canvasHeight - padding * 3) / 2;
-
-        // Top row
-        for (let i = 0; i < 2 && i < images.length; i++) {
-          const img = images[i];
-          const x = padding + i * (topImageWidth + padding);
-          const y = padding;
-
-          const scale = Math.min(
-            topImageWidth / img.width,
-            topImageHeight / img.height
-          );
-          const scaledWidth = img.width * scale;
-          const scaledHeight = img.height * scale;
-
-          const offsetX = (topImageWidth - scaledWidth) / 2;
-          const offsetY = (topImageHeight - scaledHeight) / 2;
-
-          drawImageWithEffects(
-            ctx,
-            img,
-            x + offsetX,
-            y + offsetY,
-            scaledWidth,
-            scaledHeight,
-            i,
-            blendMode,
-            transparencies,
-            visualEffects,
-            imageTransforms,
-            filterSettings
-          );
-        }
-
-        // Bottom row
-        if (images.length > 2) {
-          const img = images[2];
-          const x = padding;
-          const y = padding * 2 + topImageHeight;
-
-          const scale = Math.min(
-            bottomImageWidth / img.width,
-            bottomImageHeight / img.height
-          );
-          const scaledWidth = img.width * scale;
-          const scaledHeight = img.height * scale;
-
-          const offsetX = (bottomImageWidth - scaledWidth) / 2;
-          const offsetY = (bottomImageHeight - scaledHeight) / 2;
-
-          drawImageWithEffects(
-            ctx,
-            img,
-            x + offsetX,
-            y + offsetY,
-            scaledWidth,
-            scaledHeight,
-            2,
-            blendMode,
-            transparencies,
-            visualEffects,
-            imageTransforms,
-            filterSettings
-          );
-        }
+      // Dynamic grid layout for 2-8 images
+      const imageCount = images.length;
+      
+      // Calculate optimal grid dimensions
+      let cols = 2;
+      let rows = 2;
+      
+      if (imageCount <= 2) {
+        cols = imageCount;
+        rows = 1;
+      } else if (imageCount <= 4) {
+        cols = 2;
+        rows = Math.ceil(imageCount / 2);
+      } else if (imageCount <= 6) {
+        cols = 3;
+        rows = Math.ceil(imageCount / 3);
+      } else {
+        cols = Math.ceil(Math.sqrt(imageCount));
+        rows = Math.ceil(imageCount / cols);
       }
+
+      const cellWidth = (canvasWidth - padding * (cols + 1)) / cols;
+      const cellHeight = (canvasHeight - padding * (rows + 1)) / rows;
+
+      images.forEach((img, index) => {
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+
+        const cellX = padding + col * (cellWidth + padding);
+        const cellY = padding + row * (cellHeight + padding);
+
+        // Scale image to fit cell
+        const scale = Math.min(cellWidth / img.width, cellHeight / img.height);
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
+
+        // Center in cell
+        const offsetX = (cellWidth - scaledWidth) / 2;
+        const offsetY = (cellHeight - scaledHeight) / 2;
+
+        drawImageWithEffects(
+          ctx,
+          img,
+          cellX + offsetX,
+          cellY + offsetY,
+          scaledWidth,
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies,
+          visualEffects,
+          imageTransforms,
+          filterSettings
+        );
+      });
       break;
     }
 
     case "collage1": {
-      // Creative overlapping layout
+      // Creative overlapping layout - displays all images in scattered arrangement
       if (images.length >= 2) {
-        const img1 = images[0];
-        const img2 = images[1];
+        // Define positions and sizes for each image slot (up to 8)
+        const positions = [
+          { x: 0.1, y: 0.15, width: 0.5, height: 0.55, rotation: -5 },   // Large left
+          { x: 0.45, y: 0.5, width: 0.45, height: 0.45, rotation: 8 },   // Medium right-bottom
+          { x: 0.55, y: 0.05, width: 0.35, height: 0.35, rotation: -3 }, // Small top-right
+          { x: 0.05, y: 0.65, width: 0.3, height: 0.3, rotation: 5 },    // Small bottom-left
+          { x: 0.65, y: 0.45, width: 0.25, height: 0.25, rotation: -8 }, // Tiny right-center
+          { x: 0.25, y: 0.05, width: 0.25, height: 0.25, rotation: 4 },  // Tiny top-center
+          { x: 0.35, y: 0.7, width: 0.25, height: 0.25, rotation: -6 },  // Tiny bottom-center
+          { x: 0.75, y: 0.15, width: 0.2, height: 0.2, rotation: 10 },   // Tiny far-right
+        ];
 
-        // First image - larger, on the left/top
-        const img1Width = canvasWidth * 0.6;
-        const img1Height = canvasHeight * 0.7;
-        const scale1 = Math.min(img1Width / img1.width, img1Height / img1.height);
-        const scaled1Width = img1.width * scale1;
-        const scaled1Height = img1.height * scale1;
+        images.forEach((img, index) => {
+          const pos = positions[index];
+          if (!pos) return; // Skip if more than 8 images
 
-        ctx.save();
-        ctx.filter = createFilterString(filterSettings);
-        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
-        ctx.globalAlpha = getImageOpacity(0, transparencies);
-        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-        ctx.shadowBlur = 20;
-        ctx.shadowOffsetX = 10;
-        ctx.shadowOffsetY = 10;
-        ctx.drawImage(img1, padding * 2, padding * 3, scaled1Width, scaled1Height);
-        ctx.restore();
+          const imgWidth = canvasWidth * pos.width;
+          const imgHeight = canvasHeight * pos.height;
+          const scale = Math.min(imgWidth / img.width, imgHeight / img.height);
+          const scaledWidth = img.width * scale;
+          const scaledHeight = img.height * scale;
 
-        // Second image - smaller, overlapping bottom-right
-        const img2Width = canvasWidth * 0.5;
-        const img2Height = canvasHeight * 0.6;
-        const scale2 = Math.min(img2Width / img2.width, img2Height / img2.height);
-        const scaled2Width = img2.width * scale2;
-        const scaled2Height = img2.height * scale2;
-
-        const x2 = canvasWidth - scaled2Width - padding * 2;
-        const y2 = canvasHeight - scaled2Height - padding * 2;
-
-        ctx.save();
-        ctx.filter = createFilterString(filterSettings);
-        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
-        ctx.globalAlpha = getImageOpacity(1, transparencies);
-        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-        ctx.shadowBlur = 20;
-        ctx.shadowOffsetX = 10;
-        ctx.shadowOffsetY = 10;
-        ctx.drawImage(img2, x2, y2, scaled2Width, scaled2Height);
-        ctx.restore();
-
-        // Third image if available - smallest, top-right
-        if (images.length >= 3) {
-          const img3 = images[2];
-          const img3Width = canvasWidth * 0.35;
-          const img3Height = canvasHeight * 0.4;
-          const scale3 = Math.min(img3Width / img3.width, img3Height / img3.height);
-          const scaled3Width = img3.width * scale3;
-          const scaled3Height = img3.height * scale3;
-
-          const x3 = canvasWidth - scaled3Width - padding * 3;
-          const y3 = padding * 2;
+          const x = canvasWidth * pos.x;
+          const y = canvasHeight * pos.y;
 
           ctx.save();
           ctx.filter = createFilterString(filterSettings);
           ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
-          ctx.globalAlpha = getImageOpacity(2, transparencies);
+          ctx.globalAlpha = getImageOpacity(index, transparencies);
+          
+          // Translate and rotate
+          ctx.translate(x + scaledWidth / 2, y + scaledHeight / 2);
+          ctx.rotate((pos.rotation * Math.PI) / 180);
+          
+          // Shadow
           ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-          ctx.shadowBlur = 15;
+          ctx.shadowBlur = 15 + index * 2;
           ctx.shadowOffsetX = 8;
           ctx.shadowOffsetY = 8;
-          ctx.drawImage(img3, x3, y3, scaled3Width, scaled3Height);
+          
+          ctx.drawImage(img, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
           ctx.restore();
-        }
+        });
       }
       break;
     }
 
     case "collage2": {
-      // Magazine-style arrangement
+      // Magazine-style arrangement - main image on left, stack on right
       if (images.length >= 2) {
-        // First image - large on the left
+        // First image - large on the left (60% width)
         const img1 = images[0];
-        const img1Width = canvasWidth * 0.65 - padding * 2;
-        const img1Height = canvasHeight - padding * 2;
-        const scale1 = Math.min(img1Width / img1.width, img1Height / img1.height);
+        const leftWidth = canvasWidth * 0.6 - padding * 1.5;
+        const leftHeight = canvasHeight - padding * 2;
+        const scale1 = Math.min(leftWidth / img1.width, leftHeight / img1.height);
         const scaled1Width = img1.width * scale1;
         const scaled1Height = img1.height * scale1;
 
@@ -443,7 +373,7 @@ export function drawLayout(
           ctx,
           img1,
           padding,
-          padding + (img1Height - scaled1Height) / 2,
+          padding + (leftHeight - scaled1Height) / 2,
           scaled1Width,
           scaled1Height,
           0,
@@ -454,54 +384,38 @@ export function drawLayout(
           filterSettings
         );
 
-        // Second image - top right
-        const img2 = images[1];
-        const rightColWidth = canvasWidth * 0.35 - padding * 2;
-        const img2Height = images.length === 2 ? canvasHeight - padding * 2 : (canvasHeight - padding * 3) / 2;
-        const scale2 = Math.min(rightColWidth / img2.width, img2Height / img2.height);
-        const scaled2Width = img2.width * scale2;
-        const scaled2Height = img2.height * scale2;
+        // Right column - stack remaining images (40% width)
+        const rightColWidth = canvasWidth * 0.4 - padding * 1.5;
+        const rightX = canvasWidth * 0.6 + padding * 0.5;
+        const remainingImages = images.slice(1);
+        const cellHeight = (canvasHeight - padding * (remainingImages.length + 1)) / remainingImages.length;
 
-        const x2 = canvasWidth - rightColWidth - padding;
-        drawImageWithEffects(
-          ctx,
-          img2,
-          x2 + (rightColWidth - scaled2Width) / 2,
-          padding + (img2Height - scaled2Height) / 2,
-          scaled2Width,
-          scaled2Height,
-          1,
-          blendMode,
-          transparencies,
-          visualEffects,
-          imageTransforms,
-          filterSettings
-        );
+        remainingImages.forEach((img, idx) => {
+          const actualIndex = idx + 1;
+          const cellY = padding + idx * (cellHeight + padding);
 
-        // Third image - bottom right
-        if (images.length >= 3) {
-          const img3 = images[2];
-          const img3Height = (canvasHeight - padding * 3) / 2;
-          const scale3 = Math.min(rightColWidth / img3.width, img3Height / img3.height);
-          const scaled3Width = img3.width * scale3;
-          const scaled3Height = img3.height * scale3;
+          const scale = Math.min(rightColWidth / img.width, cellHeight / img.height);
+          const scaledWidth = img.width * scale;
+          const scaledHeight = img.height * scale;
 
-          const y3 = padding * 2 + img2Height;
+          const offsetX = (rightColWidth - scaledWidth) / 2;
+          const offsetY = (cellHeight - scaledHeight) / 2;
+
           drawImageWithEffects(
             ctx,
-            img3,
-            x2 + (rightColWidth - scaled3Width) / 2,
-            y3 + (img3Height - scaled3Height) / 2,
-            scaled3Width,
-            scaled3Height,
-            2,
+            img,
+            rightX + offsetX,
+            cellY + offsetY,
+            scaledWidth,
+            scaledHeight,
+            actualIndex,
             blendMode,
             transparencies,
             visualEffects,
             imageTransforms,
             filterSettings
           );
-        }
+        });
       }
       break;
     }

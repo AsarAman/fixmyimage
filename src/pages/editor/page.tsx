@@ -500,147 +500,167 @@ function EditorInner() {
 
       {/* Main Content */}
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
-        <div className="space-y-6">
-          {/* Subscription Banner */}
-          <SubscriptionBanner />
+        {/* Subscription Banner */}
+        <SubscriptionBanner />
 
-          {/* Canvas Preview */}
-          <Canvas
-            images={images}
-            layout={layout}
-            canvasSettings={canvasSettings}
-            visualEffects={visualEffects}
-            imageTransforms={imageTransforms}
-            filterSettings={filterSettings}
-            overlaySettings={overlaySettings}
-            splitSettings={splitSettings}
-            blendMode={blendMode}
-            transparencies={transparencies}
-            textLayers={textLayers}
-            stickerLayers={stickerLayers}
-          />
+        {/* Two-Column Layout for Desktop */}
+        <div className="lg:flex lg:gap-6 lg:items-start">
+          {/* Left Column - Controls (Scrollable) */}
+          <div className="lg:flex-1 lg:max-w-2xl space-y-6">
+            <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
+              {/* Templates & Presets */}
+              <div className="md:col-span-2">
+                <Templates onApplyTemplate={handleApplyTemplate} />
+              </div>
 
-          {/* Controls Section */}
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {/* Templates & Presets */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <Templates onApplyTemplate={handleApplyTemplate} />
+              {/* Image Upload */}
+              <div className="md:col-span-2">
+                <ImageUpload
+                  onImagesChange={setImages}
+                  maxImages={8}
+                />
+              </div>
+
+              {/* Layout Selector */}
+              <div className="md:col-span-2">
+                <LayoutSelector
+                  selectedLayout={layout}
+                  onLayoutChange={setLayout}
+                  imageCount={images.length}
+                />
+              </div>
+
+              {/* Canvas Settings */}
+              {images.length >= 1 && (
+                <CanvasSettings
+                  settings={canvasSettings}
+                  onChange={setCanvasSettings}
+                />
+              )}
+
+              {/* Visual Effects */}
+              {images.length >= 1 && (
+                <VisualEffects
+                  settings={visualEffects}
+                  onChange={setVisualEffects}
+                />
+              )}
+
+              {/* Image Transform */}
+              {images.length >= 1 && (
+                <ImageTransform
+                  imageCount={images.length}
+                  transforms={imageTransforms}
+                  onChange={setImageTransforms}
+                />
+              )}
+
+              {/* Overlay Controls */}
+              {layout === "overlay" && images.length >= 2 && (
+                <OverlayControls
+                  settings={overlaySettings}
+                  onChange={setOverlaySettings}
+                />
+              )}
+
+              {/* Split View Controls */}
+              {layout === "split" && images.length >= 2 && (
+                <SplitControls
+                  settings={splitSettings}
+                  onChange={setSplitSettings}
+                />
+              )}
+
+              {/* Blend Mode */}
+              {images.length >= 2 && (
+                <BlendModeSelector
+                  blendMode={blendMode}
+                  onChange={setBlendMode}
+                />
+              )}
+
+              {/* Transparency Controls */}
+              {images.length >= 1 && (
+                <TransparencyControls
+                  imageCount={images.length}
+                  transparencies={transparencies}
+                  onChange={setTransparencies}
+                />
+              )}
+
+              {/* Filters */}
+              {images.length >= 1 && (
+                <Filters
+                  settings={filterSettings}
+                  onChange={setFilterSettings}
+                />
+              )}
+
+              {/* Text Layers */}
+              <div className="md:col-span-2">
+                <TextLayers
+                  textLayers={textLayers}
+                  onChange={setTextLayers}
+                />
+              </div>
+
+              {/* Stickers */}
+              <div className="md:col-span-2">
+                <Stickers
+                  stickerLayers={stickerLayers}
+                  onChange={setStickerLayers}
+                />
+              </div>
             </div>
 
-            {/* Image Upload */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <ImageUpload
-                onImagesChange={setImages}
-                maxImages={8}
-              />
-            </div>
-
-            {/* Layout Selector */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <LayoutSelector
-                selectedLayout={layout}
-                onLayoutChange={setLayout}
-                imageCount={images.length}
-              />
-            </div>
-
-            {/* Canvas Settings */}
-            {images.length >= 1 && (
-              <CanvasSettings
-                settings={canvasSettings}
-                onChange={setCanvasSettings}
-              />
-            )}
-
-            {/* Visual Effects */}
-            {images.length >= 1 && (
-              <VisualEffects
-                settings={visualEffects}
-                onChange={setVisualEffects}
-              />
-            )}
-
-            {/* Image Transform */}
-            {images.length >= 1 && (
-              <ImageTransform
-                imageCount={images.length}
-                transforms={imageTransforms}
-                onChange={setImageTransforms}
-              />
-            )}
-
-            {/* Overlay Controls */}
-            {layout === "overlay" && images.length >= 2 && (
-              <OverlayControls
-                settings={overlaySettings}
-                onChange={setOverlaySettings}
-              />
-            )}
-
-            {/* Split View Controls */}
-            {layout === "split" && images.length >= 2 && (
-              <SplitControls
-                settings={splitSettings}
-                onChange={setSplitSettings}
-              />
-            )}
-
-            {/* Blend Mode */}
+            {/* Export Button (Bottom of Controls on Desktop) */}
             {images.length >= 2 && (
-              <BlendModeSelector
-                blendMode={blendMode}
-                onChange={setBlendMode}
-              />
+              <div className="flex justify-center pt-4 lg:hidden">
+                <Button
+                  size="lg"
+                  onClick={() => setExportDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="w-full sm:w-auto"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Image
+                </Button>
+              </div>
             )}
-
-            {/* Transparency Controls */}
-            {images.length >= 1 && (
-              <TransparencyControls
-                imageCount={images.length}
-                transparencies={transparencies}
-                onChange={setTransparencies}
-              />
-            )}
-
-            {/* Filters */}
-            {images.length >= 1 && (
-              <Filters
-                settings={filterSettings}
-                onChange={setFilterSettings}
-              />
-            )}
-
-            {/* Text Layers */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <TextLayers
-                textLayers={textLayers}
-                onChange={setTextLayers}
-              />
-            </div>
-
-            {/* Stickers */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <Stickers
-                stickerLayers={stickerLayers}
-                onChange={setStickerLayers}
-              />
-            </div>
           </div>
 
-          {/* Export Button */}
-          {images.length >= 2 && (
-            <div className="flex justify-center pt-4">
-              <Button
-                size="lg"
-                onClick={() => setExportDialogOpen(true)}
-                disabled={images.length === 0}
-                className="w-full sm:w-auto"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Export Image
-              </Button>
-            </div>
-          )}
+          {/* Right Column - Canvas Preview (Sticky on Desktop) */}
+          <div className="lg:flex-1 lg:sticky lg:top-20 mt-6 lg:mt-0">
+            <Canvas
+              images={images}
+              layout={layout}
+              canvasSettings={canvasSettings}
+              visualEffects={visualEffects}
+              imageTransforms={imageTransforms}
+              filterSettings={filterSettings}
+              overlaySettings={overlaySettings}
+              splitSettings={splitSettings}
+              blendMode={blendMode}
+              transparencies={transparencies}
+              textLayers={textLayers}
+              stickerLayers={stickerLayers}
+            />
+            
+            {/* Export Button (Sticky with Canvas on Desktop) */}
+            {images.length >= 2 && (
+              <div className="hidden lg:flex justify-center pt-4">
+                <Button
+                  size="lg"
+                  onClick={() => setExportDialogOpen(true)}
+                  disabled={images.length === 0}
+                  className="w-full"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Image
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

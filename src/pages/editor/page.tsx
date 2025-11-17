@@ -296,6 +296,7 @@ function EditorInner() {
     size: 3,
     opacity: 1,
   });
+  const [resetKey, setResetKey] = useState(0);
 
   // Load project data if we have a project ID
   const projectData = useQuery(
@@ -431,6 +432,7 @@ function EditorInner() {
     setEditorState(initialState);
     setCurrentProjectId(null);
     setCurrentProjectName("");
+    setResetKey((prev) => prev + 1); // Force ImageUpload to remount
     toast.success("New project created");
   };
 
@@ -691,6 +693,7 @@ function EditorInner() {
               {/* Image Upload */}
               <div className="md:col-span-2">
                 <ImageUpload
+                  key={resetKey}
                   onImagesChange={setImages}
                   maxImages={8}
                 />

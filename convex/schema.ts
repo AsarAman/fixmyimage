@@ -151,6 +151,32 @@ export default defineSchema({
         opacity: v.number(),
         zIndex: v.number(),
       }))),
+      drawingStrokes: v.optional(v.array(v.object({
+        id: v.string(),
+        tool: v.union(
+          v.literal("pen"),
+          v.literal("line"),
+          v.literal("arrow"),
+          v.literal("rectangle"),
+          v.literal("circle"),
+          v.literal("highlighter")
+        ),
+        color: v.string(),
+        size: v.number(),
+        opacity: v.number(),
+        points: v.array(v.object({
+          x: v.number(),
+          y: v.number(),
+        })),
+        startPoint: v.optional(v.object({
+          x: v.number(),
+          y: v.number(),
+        })),
+        endPoint: v.optional(v.object({
+          x: v.number(),
+          y: v.number(),
+        })),
+      }))),
       animationSettings: v.optional(v.object({
         enabled: v.boolean(),
         duration: v.number(),

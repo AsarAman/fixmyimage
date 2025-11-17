@@ -12,7 +12,9 @@ import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { CropData } from "./CropTool";
 import type { ImageMask } from "./ImageMasks";
-import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
+import type { DrawingStroke, DrawingToolType } from "./DrawingTools";
+import { drawLayout, drawTextLayers, drawStickerLayers, drawAnnotations, type TextLayer, type StickerLayer } from "./canvas-utils";
+import DrawingCanvas from "./DrawingCanvas";
 
 interface CanvasProps {
   images: UploadedImage[];
@@ -29,6 +31,16 @@ interface CanvasProps {
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
   stickerLayers?: StickerLayer[];
+  drawingStrokes?: DrawingStroke[];
+  onDrawingStrokesChange?: (strokes: DrawingStroke[]) => void;
+  currentDrawingTool?: DrawingToolType | null;
+  drawingToolSettings?: {
+    tool: DrawingToolType;
+    color: string;
+    size: number;
+    opacity: number;
+  };
+  isDrawingEnabled?: boolean;
 }
 
 export default function Canvas({
@@ -46,6 +58,11 @@ export default function Canvas({
   transparencies = [],
   textLayers = [],
   stickerLayers = [],
+  drawingStrokes = [],
+  onDrawingStrokesChange,
+  currentDrawingTool = null,
+  drawingToolSettings,
+  isDrawingEnabled = false,
 }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -103,10 +120,15 @@ export default function Canvas({
       if (stickerLayers.length > 0) {
         drawStickerLayers(ctx, stickerLayers, canvasSettings.width, canvasSettings.height);
       }
+
+      // Draw drawing annotations on top
+      if (drawingStrokes.length > 0) {
+        drawAnnotations(ctx, drawingStrokes, canvasSettings.width, canvasSettings.height);
+      }
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, masks, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, masks, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers, drawingStrokes]);
 
   if (images.length === 0) {
     return (
@@ -127,14 +149,29 @@ export default function Canvas({
     <Card className="overflow-hidden">
       <CardContent className="p-2 sm:p-4">
         <div className="bg-muted/30 rounded-lg p-2 sm:p-4 overflow-x-auto">
-          <canvas
-            ref={canvasRef}
-            className="max-w-full h-auto border border-border rounded shadow-lg mx-auto"
-            style={{
-              touchAction: "pan-x pan-y pinch-zoom",
-              display: "block",
-            }}
-          />
+          <div className="relative inline-block mx-auto">
+            <canvas
+              ref={canvasRef}
+              className="max-w-full h-auto border border-border rounded shadow-lg"
+              style={{
+                touchAction: isDrawingEnabled ? "none" : "pan-x pan-y pinch-zoom",
+                display: "block",
+              }}
+            />
+            {/* Drawing overlay canvas */}
+            {isDrawingEnabled && onDrawingStrokesChange && drawingToolSettings && (
+              <DrawingCanvas
+                width={canvasSettings.width}
+                height={canvasSettings.height}
+                strokes={drawingStrokes}
+                onStrokesChange={onDrawingStrokesChange}
+                currentTool={currentDrawingTool}
+                toolSettings={drawingToolSettings}
+                isEnabled={isDrawingEnabled}
+                baseCanvasRef={canvasRef}
+              />
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

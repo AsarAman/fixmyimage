@@ -36,7 +36,8 @@ import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { CropData } from "./CropTool";
 import type { ImageMask } from "./ImageMasks";
-import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
+import type { DrawingStroke } from "./DrawingTools";
+import { drawLayout, drawTextLayers, drawStickerLayers, drawAnnotations, type TextLayer, type StickerLayer } from "./canvas-utils";
 
 interface ShareDialogProps {
   open: boolean;
@@ -55,6 +56,7 @@ interface ShareDialogProps {
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
   stickerLayers?: StickerLayer[];
+  drawingStrokes?: DrawingStroke[];
   projectName?: string;
 }
 
@@ -75,6 +77,7 @@ export default function ShareDialog({
   transparencies = [],
   textLayers = [],
   stickerLayers = [],
+  drawingStrokes = [],
   projectName = "image-fusion",
 }: ShareDialogProps) {
   const [shareUrl, setShareUrl] = useState("");
@@ -147,6 +150,11 @@ export default function ShareDialog({
           drawStickerLayers(ctx, stickerLayers, canvasSettings.width, canvasSettings.height);
         }
 
+        // Draw drawing annotations
+        if (drawingStrokes.length > 0) {
+          drawAnnotations(ctx, drawingStrokes, canvasSettings.width, canvasSettings.height);
+        }
+
         // Convert to blob
         canvas.toBlob((blob) => {
           if (blob) {
@@ -181,6 +189,7 @@ export default function ShareDialog({
     transparencies,
     textLayers,
     stickerLayers,
+    drawingStrokes,
   ]);
 
   const handleDownloadAndShare = async () => {

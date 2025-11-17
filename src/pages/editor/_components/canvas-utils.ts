@@ -1000,3 +1000,121 @@ export function drawStickerLayers(
     ctx.restore();
   });
 }
+
+// Drawing Stroke Interface
+export interface DrawingStroke {
+  id: string;
+  tool: "pen" | "line" | "arrow" | "rectangle" | "circle" | "highlighter";
+  color: string;
+  size: number;
+  opacity: number;
+  points: { x: number; y: number }[];
+  startPoint?: { x: number; y: number };
+  endPoint?: { x: number; y: number };
+}
+
+// Function to draw annotation strokes on canvas
+export function drawAnnotations(
+  ctx: CanvasRenderingContext2D,
+  strokes: DrawingStroke[],
+  canvasWidth: number,
+  canvasHeight: number
+) {
+  strokes.forEach((stroke) => {
+    ctx.save();
+    ctx.strokeStyle = stroke.color;
+    ctx.fillStyle = stroke.color;
+    ctx.lineWidth = stroke.size;
+    ctx.globalAlpha = stroke.opacity;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    switch (stroke.tool) {
+      case "pen":
+        if (stroke.points.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        }
+        break;
+
+      case "highlighter":
+        ctx.globalAlpha = stroke.opacity * 0.4;
+        ctx.lineWidth = stroke.size * 1.5;
+        if (stroke.points.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        }
+        break;
+
+      case "line":
+        if (stroke.startPoint && stroke.endPoint) {
+          ctx.beginPath();
+          ctx.moveTo(stroke.startPoint.x, stroke.startPoint.y);
+          ctx.lineTo(stroke.endPoint.x, stroke.endPoint.y);
+          ctx.stroke();
+        }
+        break;
+
+      case "arrow":
+        if (stroke.startPoint && stroke.endPoint) {
+          const headLength = stroke.size * 3;
+          const dx = stroke.endPoint.x - stroke.startPoint.x;
+          const dy = stroke.endPoint.y - stroke.startPoint.y;
+          const angle = Math.atan2(dy, dx);
+
+          ctx.beginPath();
+          ctx.moveTo(stroke.startPoint.x, stroke.startPoint.y);
+          ctx.lineTo(stroke.endPoint.x, stroke.endPoint.y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(stroke.endPoint.x, stroke.endPoint.y);
+          ctx.lineTo(
+            stroke.endPoint.x - headLength * Math.cos(angle - Math.PI / 6),
+            stroke.endPoint.y - headLength * Math.sin(angle - Math.PI / 6)
+          );
+          ctx.moveTo(stroke.endPoint.x, stroke.endPoint.y);
+          ctx.lineTo(
+            stroke.endPoint.x - headLength * Math.cos(angle + Math.PI / 6),
+            stroke.endPoint.y - headLength * Math.sin(angle + Math.PI / 6)
+          );
+          ctx.stroke();
+        }
+        break;
+
+      case "rectangle":
+        if (stroke.startPoint && stroke.endPoint) {
+          const x = Math.min(stroke.startPoint.x, stroke.endPoint.x);
+          const y = Math.min(stroke.startPoint.y, stroke.endPoint.y);
+          const w = Math.abs(stroke.endPoint.x - stroke.startPoint.x);
+          const h = Math.abs(stroke.endPoint.y - stroke.startPoint.y);
+          ctx.strokeRect(x, y, w, h);
+        }
+        break;
+
+      case "circle":
+        if (stroke.startPoint && stroke.endPoint) {
+          const centerX = stroke.startPoint.x;
+          const centerY = stroke.startPoint.y;
+          const radius = Math.sqrt(
+            Math.pow(stroke.endPoint.x - stroke.startPoint.x, 2) +
+              Math.pow(stroke.endPoint.y - stroke.startPoint.y, 2)
+          );
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+    }
+
+    ctx.restore();
+  });
+}

@@ -25,6 +25,7 @@ import Stickers, { type StickerLayer } from "./_components/Stickers";
 import Templates, { type TemplateSettings } from "./_components/Templates";
 import CropTool, { type CropData } from "./_components/CropTool";
 import ImageMasks, { type ImageMask } from "./_components/ImageMasks";
+import DrawingTools, { type DrawingStroke, type DrawingToolType } from "./_components/DrawingTools";
 import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
@@ -49,6 +50,7 @@ interface EditorState {
   filterSettings: FilterSettings;
   textLayers: TextLayer[];
   stickerLayers: StickerLayer[];
+  drawingStrokes: DrawingStroke[];
   animationSettings: AnimationSettings;
 }
 
@@ -114,6 +116,7 @@ function EditorInner() {
     },
     textLayers: [],
     stickerLayers: [],
+    drawingStrokes: [],
     animationSettings: {
       enabled: false,
       duration: 1.5,
@@ -149,6 +152,7 @@ function EditorInner() {
   const filterSettings = editorState.filterSettings;
   const textLayers = editorState.textLayers;
   const stickerLayers = editorState.stickerLayers;
+  const drawingStrokes = editorState.drawingStrokes;
   const animationSettings = editorState.animationSettings;
 
   // Create setter functions that update history
@@ -250,6 +254,13 @@ function EditorInner() {
     [editorState, setEditorState]
   );
 
+  const setDrawingStrokes = useCallback(
+    (drawingStrokes: DrawingStroke[]) => {
+      setEditorState({ ...editorState, drawingStrokes });
+    },
+    [editorState, setEditorState]
+  );
+
   const setAnimationSettings = useCallback(
     (animationSettings: AnimationSettings) => {
       setEditorState({ ...editorState, animationSettings });
@@ -264,6 +275,14 @@ function EditorInner() {
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [currentDrawingTool, setCurrentDrawingTool] = useState<DrawingToolType | null>(null);
+  const [isDrawingMode, setIsDrawingMode] = useState(false);
+  const [drawingToolSettings, setDrawingToolSettings] = useState({
+    tool: "pen" as DrawingToolType,
+    color: "#FF0000",
+    size: 3,
+    opacity: 1,
+  });
 
   // Load project data if we have a project ID
   const projectData = useQuery(
@@ -337,6 +356,7 @@ function EditorInner() {
       filterSettings: settings.filters || editorState.filterSettings,
       textLayers: (settings.textLayers as TextLayer[]) || [],
       stickerLayers: (settings.stickerLayers as StickerLayer[]) || [],
+      drawingStrokes: (settings.drawingStrokes as DrawingStroke[]) || [],
       animationSettings: (settings.animationSettings as AnimationSettings) || editorState.animationSettings,
     });
 
@@ -368,6 +388,7 @@ function EditorInner() {
         filters: filterSettings,
         textLayers,
         stickerLayers,
+        drawingStrokes,
         animationSettings,
       },
     };
@@ -678,6 +699,22 @@ function EditorInner() {
                 />
               </div>
 
+              {/* Drawing Tools */}
+              <div className="md:col-span-2">
+                <DrawingTools
+                  strokes={drawingStrokes}
+                  onChange={setDrawingStrokes}
+                  onToolSelect={(tool) => {
+                    setCurrentDrawingTool(tool);
+                    if (tool) {
+                      setDrawingToolSettings((prev) => ({ ...prev, tool }));
+                    }
+                  }}
+                  isDrawingMode={isDrawingMode}
+                  onDrawingModeChange={setIsDrawingMode}
+                />
+              </div>
+
               {/* Animation Settings */}
               <div className="md:col-span-2">
                 <AnimationSettingsComponent
@@ -728,6 +765,11 @@ function EditorInner() {
               transparencies={transparencies}
               textLayers={textLayers}
               stickerLayers={stickerLayers}
+              drawingStrokes={drawingStrokes}
+              onDrawingStrokesChange={setDrawingStrokes}
+              currentDrawingTool={currentDrawingTool}
+              drawingToolSettings={drawingToolSettings}
+              isDrawingEnabled={isDrawingMode}
             />
             
             {/* Export Button (Sticky with Canvas on Desktop) */}
@@ -781,6 +823,7 @@ function EditorInner() {
         transparencies={transparencies}
         textLayers={textLayers}
         stickerLayers={stickerLayers}
+        drawingStrokes={drawingStrokes}
         projectName={currentProjectName || "image-fusion"}
       />
 
@@ -801,6 +844,7 @@ function EditorInner() {
         transparencies={transparencies}
         textLayers={textLayers}
         stickerLayers={stickerLayers}
+        drawingStrokes={drawingStrokes}
         projectName={currentProjectName || "image-fusion"}
       />
     </div>

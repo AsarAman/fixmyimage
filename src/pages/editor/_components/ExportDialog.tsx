@@ -33,7 +33,8 @@ import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { CropData } from "./CropTool";
 import type { ImageMask } from "./ImageMasks";
-import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
+import type { DrawingStroke } from "./DrawingTools";
+import { drawLayout, drawTextLayers, drawStickerLayers, drawAnnotations, type TextLayer, type StickerLayer } from "./canvas-utils";
 import UpgradeDialog from "./UpgradeDialog";
 
 interface ExportDialogProps {
@@ -53,6 +54,7 @@ interface ExportDialogProps {
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
   stickerLayers?: StickerLayer[];
+  drawingStrokes?: DrawingStroke[];
   projectName?: string;
 }
 
@@ -75,6 +77,7 @@ export default function ExportDialog({
   transparencies = [],
   textLayers = [],
   stickerLayers = [],
+  drawingStrokes = [],
   projectName = "image-fusion",
 }: ExportDialogProps) {
   const [format, setFormat] = useState<ExportFormat>("png");
@@ -194,6 +197,13 @@ export default function ExportDialog({
           drawStickerLayers(ctx, stickerLayers, canvasSettings.width, canvasSettings.height);
           console.log("ExportDialog: Sticker layers drawn successfully");
         }
+
+        // Draw drawing annotations on top
+        if (drawingStrokes.length > 0) {
+          console.log("ExportDialog: Drawing annotations...");
+          drawAnnotations(ctx, drawingStrokes, canvasSettings.width, canvasSettings.height);
+          console.log("ExportDialog: Annotations drawn successfully");
+        }
       } catch (error) {
         console.error("ExportDialog: Failed to load images:", error);
         toast.error("Failed to generate preview");
@@ -217,6 +227,7 @@ export default function ExportDialog({
     transparencies,
     textLayers,
     stickerLayers,
+    drawingStrokes,
     renderKey,
   ]);
 

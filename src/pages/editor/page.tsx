@@ -61,12 +61,24 @@ function AdminLink() {
   if (!isAdmin) return null;
 
   return (
-    <Button variant="ghost" size="sm" asChild>
-      <Link to="/admin">
-        <ShieldCheck className="h-4 w-4 mr-2" />
-        Admin
-      </Link>
-    </Button>
+    <>
+      <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+        <Link to="/admin">
+          <ShieldCheck className="h-4 w-4 mr-2" />
+          Admin
+        </Link>
+      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon" asChild className="sm:hidden h-7 w-7">
+            <Link to="/admin">
+              <ShieldCheck className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Admin Dashboard</TooltipContent>
+      </Tooltip>
+    </>
   );
 }
 
@@ -445,22 +457,23 @@ function EditorInner() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" asChild className="shrink-0">
+                <Button variant="ghost" size="icon" asChild className="shrink-0 h-8 w-8 sm:h-9 sm:w-9">
                   <Link to="/">
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Link>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Back to Home</TooltipContent>
             </Tooltip>
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
               <Layers className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-              <h1 className="text-sm sm:text-lg font-bold truncate">
-                Image Fusion Studio
+              <h1 className="text-xs sm:text-sm md:text-lg font-bold truncate">
+                <span className="hidden xs:inline">Image Fusion Studio</span>
+                <span className="xs:hidden">Editor</span>
               </h1>
               {currentProjectName && (
                 <span className="text-xs sm:text-sm text-muted-foreground truncate hidden md:inline">
@@ -469,11 +482,11 @@ function EditorInner() {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             <AdminLink />
             
             {/* Undo/Redo buttons */}
-            <div className="flex items-center gap-1 border-r pr-1 sm:pr-2 mr-1 sm:mr-2">
+            <div className="flex items-center gap-0.5 sm:gap-1 border-r pr-0.5 sm:pr-2 mr-0.5 sm:mr-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -481,9 +494,9 @@ function EditorInner() {
                     size="icon"
                     onClick={undo}
                     disabled={!canUndo}
-                    className="h-8 w-8"
+                    className="h-7 w-7 sm:h-8 sm:w-8"
                   >
-                    <Undo className="h-4 w-4" />
+                    <Undo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
@@ -495,9 +508,9 @@ function EditorInner() {
                     size="icon"
                     onClick={redo}
                     disabled={!canRedo}
-                    className="h-8 w-8"
+                    className="h-7 w-7 sm:h-8 sm:w-8"
                   >
-                    <Redo className="h-4 w-4" />
+                    <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
@@ -524,9 +537,9 @@ function EditorInner() {
                   variant="outline"
                   size="icon"
                   onClick={() => setProjectsDialogOpen(true)}
-                  className="sm:hidden"
+                  className="sm:hidden h-7 w-7"
                 >
-                  <FolderOpen className="h-4 w-4" />
+                  <FolderOpen className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Open existing project</TooltipContent>
@@ -551,9 +564,9 @@ function EditorInner() {
                   variant="outline"
                   size="icon"
                   onClick={() => setSaveDialogOpen(true)}
-                  className="sm:hidden"
+                  className="sm:hidden h-7 w-7"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Save current project</TooltipContent>
@@ -580,9 +593,9 @@ function EditorInner() {
                   size="icon"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="sm:hidden"
+                  className="sm:hidden h-7 w-7"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Export as image or video</TooltipContent>
@@ -609,9 +622,9 @@ function EditorInner() {
                   size="icon"
                   onClick={() => setShareDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="sm:hidden"
+                  className="sm:hidden h-7 w-7"
                 >
-                  <Share2 className="h-4 w-4" />
+                  <Share2 className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Share to social media</TooltipContent>

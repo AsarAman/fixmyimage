@@ -9,8 +9,10 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as contact from "../contact.js";
 import type * as projects from "../projects.js";
 import type * as subscriptions from "../subscriptions.js";
+import type * as testimonials from "../testimonials.js";
 import type * as users from "../users.js";
 
 import type {
@@ -29,8 +31,10 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  contact: typeof contact;
   projects: typeof projects;
   subscriptions: typeof subscriptions;
+  testimonials: typeof testimonials;
   users: typeof users;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

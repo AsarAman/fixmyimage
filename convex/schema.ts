@@ -198,4 +198,21 @@ export default defineSchema({
       })),
     }),
   }).index("by_user", ["userId"]),
+
+  testimonials: defineTable({
+    userId: v.id("users"),
+    userName: v.string(),
+    userEmail: v.optional(v.string()),
+    rating: v.number(), // 1-5
+    testimonial: v.string(),
+    approved: v.boolean(), // Admin approval
+  }).index("by_user", ["userId"]).index("by_approved", ["approved"]),
+
+  contactSubmissions: defineTable({
+    name: v.string(),
+    email: v.string(),
+    subject: v.string(),
+    message: v.string(),
+    status: v.union(v.literal("new"), v.literal("read"), v.literal("replied")),
+  }).index("by_status", ["status"]),
 });

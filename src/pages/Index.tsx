@@ -32,6 +32,12 @@ export default function Index() {
             <h1 className="text-base sm:text-xl font-bold truncate">Image Fusion Studio</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
+            <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+              <Link to="/testimonials">Testimonials</Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+              <Link to="/contact">Contact</Link>
+            </Button>
             <Authenticated>
               <AdminLink />
               <Button asChild size="sm" className="sm:size-default">
@@ -137,8 +143,20 @@ export default function Index() {
 
       {/* Footer */}
       <footer className="border-t py-8 mt-20">
-        <div className="max-w-screen-xl mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Image Fusion Studio. All rights reserved.</p>
+        <div className="max-w-screen-xl mx-auto px-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-muted-foreground text-sm">
+              &copy; {new Date().getFullYear()} Image Fusion Studio. All rights reserved.
+            </p>
+            <div className="flex items-center gap-4">
+              <Link to="/testimonials" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Testimonials
+              </Link>
+              <Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Contact
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

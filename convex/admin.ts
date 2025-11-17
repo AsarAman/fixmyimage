@@ -333,3 +333,147 @@ export const isCurrentUserAdmin = query({
     return currentUser?.role === "admin";
   },
 });
+
+// Get all testimonials (pending and approved)
+export const getAllTestimonials = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({
+        code: "UNAUTHENTICATED",
+        message: "User not logged in",
+      });
+    }
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (currentUser?.role !== "admin") {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Admin access required",
+      });
+    }
+
+    const testimonials = await ctx.db
+      .query("testimonials")
+      .order("desc")
+      .collect();
+
+    return testimonials;
+  },
+});
+
+// Approve or reject testimonial
+export const updateTestimonialStatus = mutation({
+  args: {
+    testimonialId: v.id("testimonials"),
+    approved: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({
+        code: "UNAUTHENTICATED",
+        message: "User not logged in",
+      });
+    }
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (currentUser?.role !== "admin") {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Admin access required",
+      });
+    }
+
+    await ctx.db.patch(args.testimonialId, {
+      approved: args.approved,
+    });
+
+    return { success: true };
+  },
+});
+
+// Get all contact submissions
+export const getAllContactSubmissions = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({
+        code: "UNAUTHENTICATED",
+        message: "User not logged in",
+      });
+    }
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (currentUser?.role !== "admin") {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Admin access required",
+      });
+    }
+
+    const submissions = await ctx.db
+      .query("contactSubmissions")
+      .order("desc")
+      .collect();
+
+    return submissions;
+  },
+});
+
+// Update contact submission status
+export const updateContactSubmissionStatus = mutation({
+  args: {
+    submissionId: v.id("contactSubmissions"),
+    status: v.union(v.literal("new"), v.literal("read"), v.literal("replied")),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({
+        code: "UNAUTHENTICATED",
+        message: "User not logged in",
+      });
+    }
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (currentUser?.role !== "admin") {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message: "Admin access required",
+      });
+    }
+
+    await ctx.db.patch(args.submissionId, {
+      status: args.status,
+    });
+
+    return { success: true };
+  },
+});

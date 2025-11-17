@@ -26,7 +26,7 @@ export default function Index() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       {/* Header */}
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 sm:py-4 flex items-center justify-between">
+        <div className="max-w-screen-xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Layers className="h-5 w-5 sm:h-6 sm:w-6" />
             <h1 className="text-base sm:text-xl font-bold truncate">Image Fusion Studio</h1>
@@ -49,24 +49,24 @@ export default function Index() {
       </header>
 
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-12 sm:py-16 md:py-20 text-center">
+      <section className="max-w-screen-xl mx-auto px-4 py-12 sm:py-16 md:py-20 text-center">
         <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-medium">
             <Sparkles className="h-3 w-3 sm:h-4 sm:w-4" />
             Professional Image Merging Made Easy
           </div>
           
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-balance px-2">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-balance">
             Merge & Edit Images
             <span className="block text-primary mt-2">Like a Pro</span>
           </h2>
           
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance px-4">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
             Combine multiple images with powerful layouts, blend modes, and editing tools. 
             No design skills required.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-4 px-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-4">
             <Authenticated>
               <Button size="lg" asChild className="w-full sm:w-auto">
                 <Link to="/editor">
@@ -83,7 +83,7 @@ export default function Index() {
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-4 py-12 sm:py-16 md:py-20">
+      <section className="max-w-screen-xl mx-auto px-4 py-12 sm:py-16 md:py-20">
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
           <div className="bg-card p-6 sm:p-8 rounded-xl border space-y-3 sm:space-y-4">
             <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -118,7 +118,7 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="container mx-auto px-4 py-12 sm:py-16 md:py-20">
+      <section className="max-w-screen-xl mx-auto px-4 py-12 sm:py-16 md:py-20">
         <div className="max-w-3xl mx-auto bg-primary text-primary-foreground rounded-xl sm:rounded-2xl p-8 sm:p-12 text-center space-y-4 sm:space-y-6">
           <h3 className="text-2xl sm:text-3xl font-bold">Ready to create something amazing?</h3>
           <p className="text-base sm:text-lg opacity-90">
@@ -137,7 +137,7 @@ export default function Index() {
 
       {/* Footer */}
       <footer className="border-t py-8 mt-20">
-        <div className="container mx-auto px-4 text-center text-muted-foreground">
+        <div className="max-w-screen-xl mx-auto px-4 text-center text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Image Fusion Studio. All rights reserved.</p>
         </div>
       </footer>

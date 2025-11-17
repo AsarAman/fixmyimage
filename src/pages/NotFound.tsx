@@ -13,8 +13,8 @@ export default function NotFound() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="text-center space-y-6 max-w-screen-xl mx-auto w-full">
         <div className="space-y-2">
           <h1 className="text-6xl font-bold text-muted-foreground">404</h1>
           <h2 className="text-2xl font-semibold">Page Not Found</h2>

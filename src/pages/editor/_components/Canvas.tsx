@@ -10,6 +10,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
+import type { CropData } from "./CropTool";
 import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
 
 interface CanvasProps {
@@ -18,6 +19,7 @@ interface CanvasProps {
   canvasSettings: CanvasSettingsData;
   visualEffects: VisualEffectsData;
   imageTransforms: ImageTransformData[];
+  crops?: CropData[];
   filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
@@ -33,6 +35,7 @@ export default function Canvas({
   canvasSettings,
   visualEffects,
   imageTransforms,
+  crops = [],
   filterSettings,
   overlaySettings,
   splitSettings,
@@ -79,6 +82,7 @@ export default function Canvas({
         canvasSettings.height,
         visualEffects,
         imageTransforms,
+        crops,
         filterSettings,
         overlaySettings,
         splitSettings,
@@ -98,7 +102,7 @@ export default function Canvas({
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
 
   if (images.length === 0) {
     return (

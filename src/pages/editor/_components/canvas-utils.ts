@@ -6,6 +6,7 @@ import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { OverlaySettings } from "./OverlayControls";
 import type { SplitSettings } from "./SplitControls";
+import type { CropData } from "./CropTool";
 
 // Helper function to get blend mode for canvas
 function getCanvasBlendMode(mode: BlendMode): GlobalCompositeOperation {
@@ -81,7 +82,18 @@ function createFilterString(filters?: FilterSettings): string {
   return parts.length > 0 ? parts.join(" ") : "none";
 }
 
-// Helper function to draw image with blend mode, transparency, effects, and transforms
+// Helper to get crop for an image
+function getImageCrop(
+  imageIndex: number,
+  crops: CropData[]
+): CropData {
+  const existing = crops[imageIndex];
+  return (
+    existing || { x: 0, y: 0, width: 100, height: 100 }
+  );
+}
+
+// Helper function to draw image with blend mode, transparency, effects, transforms, and crop
 function drawImageWithEffects(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -94,9 +106,11 @@ function drawImageWithEffects(
   transparencies: ImageTransparency[],
   visualEffects: VisualEffectsData,
   imageTransforms: ImageTransformData[],
+  crops: CropData[],
   filterSettings?: FilterSettings
 ) {
   const transform = getImageTransform(imageIndex, imageTransforms);
+  const crop = getImageCrop(imageIndex, crops);
 
   ctx.save();
   
@@ -126,6 +140,12 @@ function drawImageWithEffects(
     transform.flipVertical ? -1 : 1
   );
 
+  // Calculate crop coordinates
+  const sx = (crop.x / 100) * img.naturalWidth;
+  const sy = (crop.y / 100) * img.naturalHeight;
+  const sWidth = (crop.width / 100) * img.naturalWidth;
+  const sHeight = (crop.height / 100) * img.naturalHeight;
+
   // Draw with border and corner radius
   if (visualEffects.cornerRadius > 0 || visualEffects.borderWidth > 0) {
     const radius = visualEffects.cornerRadius;
@@ -145,7 +165,7 @@ function drawImageWithEffects(
     ctx.closePath();
     
     ctx.clip();
-    ctx.drawImage(img, -width / 2, -height / 2, width, height);
+    ctx.drawImage(img, sx, sy, sWidth, sHeight, -width / 2, -height / 2, width, height);
 
     // Draw border
     if (borderWidth > 0) {
@@ -154,7 +174,7 @@ function drawImageWithEffects(
       ctx.stroke();
     }
   } else {
-    ctx.drawImage(img, -width / 2, -height / 2, width, height);
+    ctx.drawImage(img, sx, sy, sWidth, sHeight, -width / 2, -height / 2, width, height);
   }
 
   ctx.restore();
@@ -168,6 +188,7 @@ export function drawLayout(
   canvasHeight: number,
   visualEffects: VisualEffectsData,
   imageTransforms: ImageTransformData[],
+  crops: CropData[],
   filterSettings?: FilterSettings,
   overlaySettings?: OverlaySettings,
   splitSettings?: SplitSettings,
@@ -207,6 +228,7 @@ export function drawLayout(
           transparencies,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings
         );
       });
@@ -243,6 +265,7 @@ export function drawLayout(
           transparencies,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings
         );
       });
@@ -302,6 +325,7 @@ export function drawLayout(
           transparencies,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings
         );
       });
@@ -351,7 +375,14 @@ export function drawLayout(
           ctx.shadowOffsetX = 8;
           ctx.shadowOffsetY = 8;
           
-          ctx.drawImage(img, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
+          // Apply crop
+          const crop = getImageCrop(index, crops);
+          const sx = (crop.x / 100) * img.naturalWidth;
+          const sy = (crop.y / 100) * img.naturalHeight;
+          const sWidth = (crop.width / 100) * img.naturalWidth;
+          const sHeight = (crop.height / 100) * img.naturalHeight;
+          
+          ctx.drawImage(img, sx, sy, sWidth, sHeight, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
           ctx.restore();
         });
       }
@@ -381,6 +412,7 @@ export function drawLayout(
           transparencies,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings
         );
 
@@ -413,6 +445,7 @@ export function drawLayout(
             transparencies,
             visualEffects,
             imageTransforms,
+            crops,
             filterSettings
           );
         });
@@ -446,6 +479,7 @@ export function drawLayout(
           transparencies,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings
         );
 
@@ -484,8 +518,19 @@ export function drawLayout(
         ctx.shadowOffsetX = 5;
         ctx.shadowOffsetY = 5;
 
+        // Apply crop for overlay image
+        const overlayCrop = getImageCrop(1, crops);
+        const osx = (overlayCrop.x / 100) * overlayImg.naturalWidth;
+        const osy = (overlayCrop.y / 100) * overlayImg.naturalHeight;
+        const osWidth = (overlayCrop.width / 100) * overlayImg.naturalWidth;
+        const osHeight = (overlayCrop.height / 100) * overlayImg.naturalHeight;
+
         ctx.drawImage(
           overlayImg,
+          osx,
+          osy,
+          osWidth,
+          osHeight,
           -finalWidth / 2,
           -finalHeight / 2,
           finalWidth,
@@ -520,6 +565,19 @@ export function drawLayout(
         // Calculate split position
         const splitX = x + scaledWidth * splitSettings.splitPosition;
 
+        // Apply crops
+        const crop1 = getImageCrop(0, crops);
+        const sx1 = (crop1.x / 100) * img1.naturalWidth;
+        const sy1 = (crop1.y / 100) * img1.naturalHeight;
+        const sWidth1 = (crop1.width / 100) * img1.naturalWidth;
+        const sHeight1 = (crop1.height / 100) * img1.naturalHeight;
+
+        const crop2 = getImageCrop(1, crops);
+        const sx2 = (crop2.x / 100) * img2.naturalWidth;
+        const sy2 = (crop2.y / 100) * img2.naturalHeight;
+        const sWidth2 = (crop2.width / 100) * img2.naturalWidth;
+        const sHeight2 = (crop2.height / 100) * img2.naturalHeight;
+
         // Draw left image (clipped)
         ctx.save();
         ctx.filter = createFilterString(filterSettings);
@@ -528,7 +586,7 @@ export function drawLayout(
         ctx.beginPath();
         ctx.rect(x, y, splitX - x, scaledHeight);
         ctx.clip();
-        ctx.drawImage(img1, x, y, scaledWidth, scaledHeight);
+        ctx.drawImage(img1, sx1, sy1, sWidth1, sHeight1, x, y, scaledWidth, scaledHeight);
         ctx.restore();
 
         // Draw right image (clipped)
@@ -539,7 +597,7 @@ export function drawLayout(
         ctx.beginPath();
         ctx.rect(splitX, y, x + scaledWidth - splitX, scaledHeight);
         ctx.clip();
-        ctx.drawImage(img2, x, y, scaledWidth, scaledHeight);
+        ctx.drawImage(img2, sx2, sy2, sWidth2, sHeight2, x, y, scaledWidth, scaledHeight);
         ctx.restore();
 
         // Draw split line

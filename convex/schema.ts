@@ -81,6 +81,12 @@ export default defineSchema({
         flipHorizontal: v.boolean(),
         flipVertical: v.boolean(),
       }))),
+      crops: v.optional(v.array(v.object({
+        x: v.number(),
+        y: v.number(),
+        width: v.number(),
+        height: v.number(),
+      }))),
       filters: v.optional(v.object({
         brightness: v.number(),
         contrast: v.number(),

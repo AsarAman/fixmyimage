@@ -34,6 +34,7 @@ import type { CanvasSettingsData } from "./CanvasSettings";
 import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
+import type { CropData } from "./CropTool";
 import { drawLayout, drawTextLayers, drawStickerLayers, type TextLayer, type StickerLayer } from "./canvas-utils";
 
 interface ShareDialogProps {
@@ -44,6 +45,7 @@ interface ShareDialogProps {
   canvasSettings: CanvasSettingsData;
   visualEffects: VisualEffectsData;
   imageTransforms: ImageTransformData[];
+  crops?: CropData[];
   filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
   splitSettings?: SplitSettings;
@@ -62,6 +64,7 @@ export default function ShareDialog({
   canvasSettings,
   visualEffects,
   imageTransforms,
+  crops = [],
   filterSettings,
   overlaySettings,
   splitSettings,
@@ -122,6 +125,7 @@ export default function ShareDialog({
           canvasSettings.height,
           visualEffects,
           imageTransforms,
+          crops,
           filterSettings,
           overlaySettings,
           splitSettings,

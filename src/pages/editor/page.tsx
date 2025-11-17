@@ -6,7 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2 } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
@@ -25,6 +25,7 @@ import Templates, { type TemplateSettings } from "./_components/Templates";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
+import ShareDialog from "./_components/ShareDialog";
 import SubscriptionBanner from "./_components/SubscriptionBanner";
 import { toast } from "sonner";
 
@@ -93,6 +94,7 @@ function EditorInner() {
   const [projectsDialogOpen, setProjectsDialogOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
   // Load project data if we have a project ID
   const projectData = useQuery(
@@ -284,6 +286,25 @@ function EditorInner() {
             >
               <Download className="h-4 w-4" />
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShareDialogOpen(true)}
+              disabled={images.length === 0}
+              className="hidden sm:flex"
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Share
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setShareDialogOpen(true)}
+              disabled={images.length === 0}
+              className="sm:hidden"
+            >
+              <Share2 className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </header>
@@ -453,6 +474,24 @@ function EditorInner() {
       <ExportDialog
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
+        images={images}
+        layout={layout}
+        canvasSettings={canvasSettings}
+        visualEffects={visualEffects}
+        imageTransforms={imageTransforms}
+        filterSettings={filterSettings}
+        overlaySettings={overlaySettings}
+        splitSettings={splitSettings}
+        blendMode={blendMode}
+        transparencies={transparencies}
+        textLayers={textLayers}
+        stickerLayers={stickerLayers}
+        projectName={currentProjectName || "image-fusion"}
+      />
+
+      <ShareDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
         images={images}
         layout={layout}
         canvasSettings={canvasSettings}

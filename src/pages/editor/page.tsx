@@ -643,17 +643,17 @@ function EditorInner() {
           {/* Left Column - Controls (Scrollable) */}
           <div className="lg:flex-1 lg:max-w-2xl space-y-6">
             <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-              {/* Templates & Presets */}
-              <div className="md:col-span-2">
-                <Templates onApplyTemplate={handleApplyTemplate} />
-              </div>
-
               {/* Image Upload */}
               <div className="md:col-span-2">
                 <ImageUpload
                   onImagesChange={setImages}
                   maxImages={8}
                 />
+              </div>
+
+              {/* Templates & Presets */}
+              <div className="md:col-span-2">
+                <Templates onApplyTemplate={handleApplyTemplate} />
               </div>
 
               {/* Layout Selector */}

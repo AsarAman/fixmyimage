@@ -24,7 +24,6 @@ import { api } from "@/convex/_generated/api.js";
 import type { UploadedImage } from "./ImageUpload";
 import type { LayoutType } from "./LayoutSelector";
 import type { OverlaySettings } from "./OverlayControls";
-import type { SplitSettings } from "./SplitControls";
 import type { BlendMode } from "./BlendModeSelector";
 import type { ImageTransparency } from "./TransparencyControls";
 import type { CanvasSettingsData } from "./CanvasSettings";
@@ -49,7 +48,6 @@ interface ExportDialogProps {
   masks?: ImageMask[];
   filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
-  splitSettings?: SplitSettings;
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
@@ -72,7 +70,6 @@ export default function ExportDialog({
   masks = [],
   filterSettings,
   overlaySettings,
-  splitSettings,
   blendMode = "normal",
   transparencies = [],
   textLayers = [],
@@ -178,7 +175,6 @@ export default function ExportDialog({
           masks,
           filterSettings,
           overlaySettings,
-          splitSettings,
           blendMode,
           transparencies
         );
@@ -222,7 +218,6 @@ export default function ExportDialog({
     masks,
     filterSettings,
     overlaySettings,
-    splitSettings,
     blendMode,
     transparencies,
     textLayers,

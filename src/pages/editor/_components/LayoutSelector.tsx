@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-type LayoutType = "horizontal" | "vertical" | "grid" | "collage1" | "collage2" | "overlay" | "split";
+type LayoutType = "horizontal" | "vertical" | "grid" | "collage1" | "collage2" | "overlay" | "diagonal" | "circular" | "stacked" | "mosaic";
 
 interface LayoutSelectorProps {
   selectedLayout: LayoutType;
@@ -48,6 +48,59 @@ const layouts = [
     ),
   },
   {
+    id: "diagonal" as LayoutType,
+    name: "Diagonal",
+    description: "Images arranged diagonally",
+    minImages: 2,
+    icon: (
+      <div className="relative h-8">
+        <div className="absolute top-0 left-0 w-5 h-5 bg-primary/30 rounded" />
+        <div className="absolute top-2 left-3 w-5 h-5 bg-primary/25 rounded" />
+        <div className="absolute top-4 left-6 w-5 h-5 bg-primary/20 rounded" />
+      </div>
+    ),
+  },
+  {
+    id: "circular" as LayoutType,
+    name: "Circular",
+    description: "Images arranged in a circle",
+    minImages: 3,
+    icon: (
+      <div className="relative h-8 flex items-center justify-center">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-primary/30 rounded" />
+        <div className="absolute bottom-0 left-0 w-4 h-4 bg-primary/25 rounded" />
+        <div className="absolute bottom-0 right-0 w-4 h-4 bg-primary/20 rounded" />
+      </div>
+    ),
+  },
+  {
+    id: "stacked" as LayoutType,
+    name: "Stacked",
+    description: "Polaroid-style photo stack",
+    minImages: 2,
+    icon: (
+      <div className="relative h-8">
+        <div className="absolute top-0 left-1 w-12 h-7 bg-primary/15 rounded border-2 border-primary/10 rotate-[-8deg]" />
+        <div className="absolute top-0.5 left-2 w-12 h-7 bg-primary/25 rounded border-2 border-primary/20 rotate-[5deg]" />
+        <div className="absolute top-1 left-3 w-12 h-7 bg-primary/35 rounded border-2 border-primary/30" />
+      </div>
+    ),
+  },
+  {
+    id: "mosaic" as LayoutType,
+    name: "Mosaic",
+    description: "Artistic asymmetric layout",
+    minImages: 2,
+    icon: (
+      <div className="grid grid-cols-3 gap-0.5 h-8">
+        <div className="row-span-2 bg-primary/30 rounded" />
+        <div className="col-span-2 bg-primary/20 rounded" />
+        <div className="bg-primary/25 rounded" />
+        <div className="bg-primary/15 rounded" />
+      </div>
+    ),
+  },
+  {
     id: "collage1" as LayoutType,
     name: "Collage Style 1",
     description: "Creative overlapping layout",
@@ -83,19 +136,6 @@ const layouts = [
       <div className="relative h-8">
         <div className="absolute inset-0 bg-primary/20 rounded" />
         <div className="absolute top-2 left-2 right-2 bottom-0 bg-primary/40 rounded" />
-      </div>
-    ),
-  },
-  {
-    id: "split" as LayoutType,
-    name: "Split View",
-    description: "Before & after comparison",
-    minImages: 2,
-    icon: (
-      <div className="flex gap-0.5 h-8">
-        <div className="flex-1 bg-primary/20 rounded-l" />
-        <div className="w-0.5 bg-primary" />
-        <div className="flex-1 bg-primary/30 rounded-r" />
       </div>
     ),
   },

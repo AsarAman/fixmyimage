@@ -14,7 +14,6 @@ import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
 import Canvas from "./_components/Canvas";
 import OverlayControls, { type OverlaySettings } from "./_components/OverlayControls";
-import SplitControls, { type SplitSettings } from "./_components/SplitControls";
 import BlendModeSelector, { type BlendMode } from "./_components/BlendModeSelector";
 import TransparencyControls, { type ImageTransparency } from "./_components/TransparencyControls";
 import CanvasSettings, { type CanvasSettingsData } from "./_components/CanvasSettings";
@@ -40,7 +39,6 @@ interface EditorState {
   images: UploadedImage[];
   layout: LayoutType;
   overlaySettings: OverlaySettings;
-  splitSettings: SplitSettings;
   blendMode: BlendMode;
   transparencies: ImageTransparency[];
   canvasSettings: CanvasSettingsData;
@@ -93,9 +91,6 @@ function EditorInner() {
       y: 0,
       scale: 1,
       rotation: 0,
-    },
-    splitSettings: {
-      splitPosition: 0.5,
     },
     blendMode: "normal",
     transparencies: [],
@@ -154,7 +149,6 @@ function EditorInner() {
   const images = editorState.images;
   const layout = editorState.layout;
   const overlaySettings = editorState.overlaySettings;
-  const splitSettings = editorState.splitSettings;
   const blendMode = editorState.blendMode;
   const transparencies = editorState.transparencies;
   const canvasSettings = editorState.canvasSettings;
@@ -186,13 +180,6 @@ function EditorInner() {
   const setOverlaySettings = useCallback(
     (overlaySettings: OverlaySettings) => {
       setEditorState({ ...editorState, overlaySettings });
-    },
-    [editorState, setEditorState]
-  );
-
-  const setSplitSettings = useCallback(
-    (splitSettings: SplitSettings) => {
-      setEditorState({ ...editorState, splitSettings });
     },
     [editorState, setEditorState]
   );
@@ -361,7 +348,6 @@ function EditorInner() {
       },
       blendMode: (settings.blendMode as BlendMode) || "normal",
       overlaySettings: settings.overlaySettings || editorState.overlaySettings,
-      splitSettings: settings.splitSettings || editorState.splitSettings,
       transparencies: settings.transparencies || [],
       visualEffects: settings.visualEffects || editorState.visualEffects,
       imageTransforms: settings.imageTransforms || [],
@@ -393,7 +379,6 @@ function EditorInner() {
         backgroundColor: canvasSettings.backgroundColor,
         blendMode,
         overlaySettings,
-        splitSettings,
         transparencies,
         visualEffects,
         imageTransforms,
@@ -765,14 +750,6 @@ function EditorInner() {
                 />
               )}
 
-              {/* Split View Controls */}
-              {layout === "split" && images.length >= 2 && (
-                <SplitControls
-                  settings={splitSettings}
-                  onChange={setSplitSettings}
-                />
-              )}
-
               {/* Blend Mode */}
               {images.length >= 2 && (
                 <BlendModeSelector
@@ -875,7 +852,6 @@ function EditorInner() {
               masks={masks}
               filterSettings={filterSettings}
               overlaySettings={overlaySettings}
-              splitSettings={splitSettings}
               blendMode={blendMode}
               transparencies={transparencies}
               textLayers={textLayers}
@@ -934,7 +910,6 @@ function EditorInner() {
         masks={masks}
         filterSettings={filterSettings}
         overlaySettings={overlaySettings}
-        splitSettings={splitSettings}
         blendMode={blendMode}
         transparencies={transparencies}
         textLayers={textLayers}
@@ -955,7 +930,6 @@ function EditorInner() {
         masks={masks}
         filterSettings={filterSettings}
         overlaySettings={overlaySettings}
-        splitSettings={splitSettings}
         blendMode={blendMode}
         transparencies={transparencies}
         textLayers={textLayers}

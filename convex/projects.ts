@@ -23,7 +23,10 @@ const settingsValidator = v.object({
     v.literal("collage1"),
     v.literal("collage2"),
     v.literal("overlay"),
-    v.literal("split")
+    v.literal("diagonal"),
+    v.literal("circular"),
+    v.literal("stacked"),
+    v.literal("mosaic")
   ),
   canvasWidth: v.number(),
   canvasHeight: v.number(),
@@ -44,9 +47,6 @@ const settingsValidator = v.object({
     y: v.number(),
     scale: v.number(),
     rotation: v.number(),
-  })),
-  splitSettings: v.optional(v.object({
-    splitPosition: v.number(),
   })),
   transparencies: v.optional(v.array(v.object({
     imageIndex: v.number(),

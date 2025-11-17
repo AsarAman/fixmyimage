@@ -25,7 +25,7 @@ interface SaveProjectDialogProps {
   generateProjectData: () => {
     images: Array<{ storageId: Id<"_storage">; order: number }>;
     settings: {
-      layout: "horizontal" | "vertical" | "grid" | "collage1" | "collage2" | "overlay" | "split";
+      layout: "horizontal" | "vertical" | "grid" | "collage1" | "collage2" | "overlay" | "diagonal" | "circular" | "stacked" | "mosaic";
       canvasWidth: number;
       canvasHeight: number;
       backgroundColor: string;

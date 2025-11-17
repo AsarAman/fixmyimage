@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { UploadedImage } from "./ImageUpload";
 import type { LayoutType } from "./LayoutSelector";
 import type { OverlaySettings } from "./OverlayControls";
-import type { SplitSettings } from "./SplitControls";
 import type { BlendMode } from "./BlendModeSelector";
 import type { ImageTransparency } from "./TransparencyControls";
 import type { CanvasSettingsData } from "./CanvasSettings";
@@ -26,7 +25,6 @@ interface CanvasProps {
   masks?: ImageMask[];
   filterSettings?: FilterSettings;
   overlaySettings?: OverlaySettings;
-  splitSettings?: SplitSettings;
   blendMode?: BlendMode;
   transparencies?: ImageTransparency[];
   textLayers?: TextLayer[];
@@ -53,7 +51,6 @@ export default function Canvas({
   masks = [],
   filterSettings,
   overlaySettings,
-  splitSettings,
   blendMode = "normal",
   transparencies = [],
   textLayers = [],
@@ -106,7 +103,6 @@ export default function Canvas({
         masks,
         filterSettings,
         overlaySettings,
-        splitSettings,
         blendMode,
         transparencies
       );
@@ -128,7 +124,7 @@ export default function Canvas({
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, masks, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers, drawingStrokes]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, masks, filterSettings, overlaySettings, blendMode, transparencies, textLayers, stickerLayers, drawingStrokes]);
 
   if (images.length === 0) {
     return (

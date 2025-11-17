@@ -5,7 +5,6 @@ import type { VisualEffectsData } from "./VisualEffects";
 import type { ImageTransformData } from "./ImageTransform";
 import type { FilterSettings } from "./Filters";
 import type { OverlaySettings } from "./OverlayControls";
-import type { SplitSettings } from "./SplitControls";
 import type { CropData } from "./CropTool";
 import type { ImageMask } from "./ImageMasks";
 
@@ -401,7 +400,6 @@ export function drawLayout(
   masks: ImageMask[],
   filterSettings?: FilterSettings,
   overlaySettings?: OverlaySettings,
-  splitSettings?: SplitSettings,
   blendMode: BlendMode = "normal",
   transparencies: ImageTransparency[] = []
 ) {
@@ -787,102 +785,185 @@ export function drawLayout(
       break;
     }
 
-    case "split": {
-      // Split view - before/after comparison
-      if (images.length >= 2 && splitSettings) {
-        const img1 = images[0];
-        const img2 = images[1];
+    case "diagonal": {
+      // Diagonal layout - images arranged diagonally from top-left to bottom-right
+      const imageSize = Math.min(canvasWidth, canvasHeight) * 0.35;
+      const step = (Math.min(canvasWidth, canvasHeight) - imageSize) / (images.length || 1);
 
-        const availableWidth = canvasWidth - padding * 2;
-        const availableHeight = canvasHeight - padding * 2;
+      images.forEach((img, index) => {
+        const x = padding + step * index;
+        const y = padding + step * index;
 
-        // Scale both images to fit
-        const scale1 = Math.min(availableWidth / img1.width, availableHeight / img1.height);
-        const scale2 = Math.min(availableWidth / img2.width, availableHeight / img2.height);
-        const scale = Math.min(scale1, scale2);
+        const scale = Math.min(imageSize / img.width, imageSize / img.height);
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
 
-        const scaledWidth = Math.min(img1.width, img2.width) * scale;
-        const scaledHeight = Math.min(img1.height, img2.height) * scale;
+        drawImageWithEffects(
+          ctx,
+          img,
+          x,
+          y,
+          scaledWidth,
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies,
+          visualEffects,
+          imageTransforms,
+          crops,
+          masks,
+          filterSettings
+        );
+      });
+      break;
+    }
 
-        const x = padding + (availableWidth - scaledWidth) / 2;
-        const y = padding + (availableHeight - scaledHeight) / 2;
+    case "circular": {
+      // Circular layout - images arranged in a circle
+      const centerX = canvasWidth / 2;
+      const centerY = canvasHeight / 2;
+      const radius = Math.min(canvasWidth, canvasHeight) * 0.3;
+      const imageSize = Math.min(canvasWidth, canvasHeight) * 0.25;
 
-        // Calculate split position
-        const splitX = x + scaledWidth * splitSettings.splitPosition;
+      images.forEach((img, index) => {
+        const angle = (index / images.length) * Math.PI * 2 - Math.PI / 2;
+        const x = centerX + Math.cos(angle) * radius - imageSize / 2;
+        const y = centerY + Math.sin(angle) * radius - imageSize / 2;
 
-        // Apply crops
-        const crop1 = getImageCrop(0, crops);
-        const sx1 = (crop1.x / 100) * img1.naturalWidth;
-        const sy1 = (crop1.y / 100) * img1.naturalHeight;
-        const sWidth1 = (crop1.width / 100) * img1.naturalWidth;
-        const sHeight1 = (crop1.height / 100) * img1.naturalHeight;
+        const scale = Math.min(imageSize / img.width, imageSize / img.height);
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
 
-        const crop2 = getImageCrop(1, crops);
-        const sx2 = (crop2.x / 100) * img2.naturalWidth;
-        const sy2 = (crop2.y / 100) * img2.naturalHeight;
-        const sWidth2 = (crop2.width / 100) * img2.naturalWidth;
-        const sHeight2 = (crop2.height / 100) * img2.naturalHeight;
+        drawImageWithEffects(
+          ctx,
+          img,
+          x,
+          y,
+          scaledWidth,
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies,
+          visualEffects,
+          imageTransforms,
+          crops,
+          masks,
+          filterSettings
+        );
+      });
+      break;
+    }
 
-        // Draw left image (clipped)
+    case "stacked": {
+      // Stacked polaroid-style layout
+      const baseWidth = Math.min(canvasWidth, canvasHeight) * 0.5;
+      const baseHeight = baseWidth * 1.1; // Polaroid proportions
+      const centerX = canvasWidth / 2;
+      const centerY = canvasHeight / 2;
+      const rotationStep = 12; // degrees between each photo
+
+      images.forEach((img, index) => {
+        const rotation = (index - Math.floor(images.length / 2)) * rotationStep;
+        const offsetX = (index - Math.floor(images.length / 2)) * 15;
+        const offsetY = (index - Math.floor(images.length / 2)) * 10;
+
+        const scale = Math.min((baseWidth * 0.85) / img.width, (baseHeight * 0.75) / img.height);
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
+
         ctx.save();
-        ctx.filter = createFilterString(filterSettings);
-        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
-        ctx.globalAlpha = getImageOpacity(0, transparencies);
-        ctx.beginPath();
-        ctx.rect(x, y, splitX - x, scaledHeight);
-        ctx.clip();
-        ctx.drawImage(img1, sx1, sy1, sWidth1, sHeight1, x, y, scaledWidth, scaledHeight);
-        ctx.restore();
+        ctx.translate(centerX + offsetX, centerY + offsetY);
+        ctx.rotate((rotation * Math.PI) / 180);
 
-        // Draw right image (clipped)
-        ctx.save();
-        ctx.filter = createFilterString(filterSettings);
-        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
-        ctx.globalAlpha = getImageOpacity(1, transparencies);
-        ctx.beginPath();
-        ctx.rect(splitX, y, x + scaledWidth - splitX, scaledHeight);
-        ctx.clip();
-        ctx.drawImage(img2, sx2, sy2, sWidth2, sHeight2, x, y, scaledWidth, scaledHeight);
-        ctx.restore();
-
-        // Draw split line
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(splitX, y);
-        ctx.lineTo(splitX, y + scaledHeight);
-        ctx.stroke();
-
-        // Draw split handle
-        const handleY = y + scaledHeight / 2;
+        // Draw polaroid frame
         ctx.fillStyle = "#ffffff";
         ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(splitX, handleY, 20, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetX = 5;
+        ctx.shadowOffsetY = 5;
+        ctx.fillRect(-baseWidth / 2, -baseHeight / 2, baseWidth, baseHeight);
 
-        // Draw arrows
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 2;
+        // Reset shadow for image
         ctx.shadowBlur = 0;
-        
-        // Left arrow
-        ctx.beginPath();
-        ctx.moveTo(splitX - 8, handleY);
-        ctx.lineTo(splitX - 3, handleY - 5);
-        ctx.moveTo(splitX - 8, handleY);
-        ctx.lineTo(splitX - 3, handleY + 5);
-        ctx.stroke();
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
 
-        // Right arrow
-        ctx.beginPath();
-        ctx.moveTo(splitX + 8, handleY);
-        ctx.lineTo(splitX + 3, handleY - 5);
-        ctx.moveTo(splitX + 8, handleY);
-        ctx.lineTo(splitX + 3, handleY + 5);
-        ctx.stroke();
-      }
+        // Apply filters and effects
+        ctx.filter = createFilterString(filterSettings);
+        ctx.globalCompositeOperation = getCanvasBlendMode(blendMode);
+        ctx.globalAlpha = getImageOpacity(index, transparencies);
+
+        // Apply crop
+        const crop = getImageCrop(index, crops);
+        const sx = (crop.x / 100) * img.naturalWidth;
+        const sy = (crop.y / 100) * img.naturalHeight;
+        const sWidth = (crop.width / 100) * img.naturalWidth;
+        const sHeight = (crop.height / 100) * img.naturalHeight;
+
+        // Draw image centered in polaroid
+        ctx.drawImage(
+          img,
+          sx,
+          sy,
+          sWidth,
+          sHeight,
+          -scaledWidth / 2,
+          -scaledHeight / 2 - baseHeight * 0.05,
+          scaledWidth,
+          scaledHeight
+        );
+
+        ctx.restore();
+      });
+      break;
+    }
+
+    case "mosaic": {
+      // Mosaic layout - artistic asymmetric arrangement
+      const positions = [
+        { x: 0.05, y: 0.05, width: 0.4, height: 0.55 },    // Large left
+        { x: 0.5, y: 0.05, width: 0.45, height: 0.35 },    // Medium top-right
+        { x: 0.5, y: 0.45, width: 0.25, height: 0.5 },     // Tall right-bottom
+        { x: 0.05, y: 0.65, width: 0.4, height: 0.3 },     // Wide bottom-left
+        { x: 0.78, y: 0.45, width: 0.17, height: 0.25 },   // Small right-mid
+        { x: 0.78, y: 0.73, width: 0.17, height: 0.22 },   // Small right-bottom
+        { x: 0.3, y: 0.42, width: 0.15, height: 0.2 },     // Floating small
+        { x: 0.62, y: 0.15, width: 0.12, height: 0.15 },   // Tiny accent
+      ];
+
+      images.forEach((img, index) => {
+        const pos = positions[index];
+        if (!pos) return;
+
+        const x = canvasWidth * pos.x;
+        const y = canvasHeight * pos.y;
+        const targetWidth = canvasWidth * pos.width;
+        const targetHeight = canvasHeight * pos.height;
+
+        const scale = Math.min(targetWidth / img.width, targetHeight / img.height);
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
+
+        const offsetX = (targetWidth - scaledWidth) / 2;
+        const offsetY = (targetHeight - scaledHeight) / 2;
+
+        drawImageWithEffects(
+          ctx,
+          img,
+          x + offsetX,
+          y + offsetY,
+          scaledWidth,
+          scaledHeight,
+          index,
+          blendMode,
+          transparencies,
+          visualEffects,
+          imageTransforms,
+          crops,
+          masks,
+          filterSettings
+        );
+      });
       break;
     }
   }

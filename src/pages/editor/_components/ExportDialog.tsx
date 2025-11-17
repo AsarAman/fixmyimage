@@ -208,6 +208,8 @@ export default function ExportDialog({
     canvasSettings,
     visualEffects,
     imageTransforms,
+    crops,
+    masks,
     filterSettings,
     overlaySettings,
     splitSettings,

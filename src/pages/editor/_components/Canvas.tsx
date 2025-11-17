@@ -106,7 +106,7 @@ export default function Canvas({
     };
 
     loadImages();
-  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
+  }, [images, layout, canvasSettings, visualEffects, imageTransforms, crops, masks, filterSettings, overlaySettings, splitSettings, blendMode, transparencies, textLayers, stickerLayers]);
 
   if (images.length === 0) {
     return (

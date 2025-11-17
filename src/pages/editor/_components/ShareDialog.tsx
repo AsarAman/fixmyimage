@@ -172,6 +172,8 @@ export default function ShareDialog({
     canvasSettings,
     visualEffects,
     imageTransforms,
+    crops,
+    masks,
     filterSettings,
     overlaySettings,
     splitSettings,

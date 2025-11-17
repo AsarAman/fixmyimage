@@ -342,7 +342,7 @@ function EditorInner() {
             <div className="md:col-span-2 lg:col-span-3">
               <ImageUpload
                 onImagesChange={setImages}
-                maxImages={3}
+                maxImages={8}
               />
             </div>
 

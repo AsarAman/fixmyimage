@@ -20,7 +20,7 @@ interface ImageUploadProps {
 
 export default function ImageUpload({
   onImagesChange,
-  maxImages = 3,
+  maxImages = 8,
 }: ImageUploadProps) {
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -115,7 +115,7 @@ export default function ImageUpload({
       </div>
 
       {/* Image Grid */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         {images.map((image, index) => (
           <Card key={index} className="relative group overflow-hidden">
             <CardContent className="p-2">

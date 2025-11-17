@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
@@ -6,8 +6,9 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2 } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
+import { useHistory } from "@/hooks/use-history";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
 import LayoutSelector, { type LayoutType } from "./_components/LayoutSelector";
 import Canvas from "./_components/Canvas";
@@ -29,6 +30,22 @@ import ShareDialog from "./_components/ShareDialog";
 import SubscriptionBanner from "./_components/SubscriptionBanner";
 import { toast } from "sonner";
 
+// Editor state type for history management
+interface EditorState {
+  images: UploadedImage[];
+  layout: LayoutType;
+  overlaySettings: OverlaySettings;
+  splitSettings: SplitSettings;
+  blendMode: BlendMode;
+  transparencies: ImageTransparency[];
+  canvasSettings: CanvasSettingsData;
+  visualEffects: VisualEffectsData;
+  imageTransforms: ImageTransformData[];
+  filterSettings: FilterSettings;
+  textLayers: TextLayer[];
+  stickerLayers: StickerLayer[];
+}
+
 function AdminLink() {
   const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
 
@@ -45,48 +62,159 @@ function AdminLink() {
 }
 
 function EditorInner() {
-  const [images, setImages] = useState<UploadedImage[]>([]);
-  const [layout, setLayout] = useState<LayoutType>("horizontal");
-  const [overlaySettings, setOverlaySettings] = useState<OverlaySettings>({
-    opacity: 0.8,
-    x: 0,
-    y: 0,
-    scale: 1,
-    rotation: 0,
-  });
-  const [splitSettings, setSplitSettings] = useState<SplitSettings>({
-    splitPosition: 0.5,
-  });
-  const [blendMode, setBlendMode] = useState<BlendMode>("normal");
-  const [transparencies, setTransparencies] = useState<ImageTransparency[]>([]);
-  const [canvasSettings, setCanvasSettings] = useState<CanvasSettingsData>({
-    width: 1200,
-    height: 800,
-    backgroundColor: "#ffffff",
-  });
-  const [visualEffects, setVisualEffects] = useState<VisualEffectsData>({
-    borderWidth: 0,
-    borderColor: "#000000",
-    cornerRadius: 0,
-    shadowBlur: 0,
-    shadowOffsetX: 0,
-    shadowOffsetY: 0,
-    shadowColor: "#000000",
-    margin: 20,
-  });
-  const [imageTransforms, setImageTransforms] = useState<ImageTransformData[]>([]);
-  const [filterSettings, setFilterSettings] = useState<FilterSettings>({
-    brightness: 100,
-    contrast: 100,
-    saturation: 100,
-    blur: 0,
-    hueRotate: 0,
-    grayscale: 0,
-    sepia: 0,
-    invert: 0,
-  });
-  const [textLayers, setTextLayers] = useState<TextLayer[]>([]);
-  const [stickerLayers, setStickerLayers] = useState<StickerLayer[]>([]);
+  // Initialize editor state with history
+  const initialState: EditorState = {
+    images: [],
+    layout: "horizontal",
+    overlaySettings: {
+      opacity: 0.8,
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotation: 0,
+    },
+    splitSettings: {
+      splitPosition: 0.5,
+    },
+    blendMode: "normal",
+    transparencies: [],
+    canvasSettings: {
+      width: 1200,
+      height: 800,
+      backgroundColor: "#ffffff",
+    },
+    visualEffects: {
+      borderWidth: 0,
+      borderColor: "#000000",
+      cornerRadius: 0,
+      shadowBlur: 0,
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      shadowColor: "#000000",
+      margin: 20,
+    },
+    imageTransforms: [],
+    filterSettings: {
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      blur: 0,
+      hueRotate: 0,
+      grayscale: 0,
+      sepia: 0,
+      invert: 0,
+    },
+    textLayers: [],
+    stickerLayers: [],
+  };
+
+  const {
+    state: editorState,
+    set: setEditorState,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useHistory<EditorState>(initialState, { maxHistory: 50 });
+
+  // Extract individual states for easier access
+  const images = editorState.images;
+  const layout = editorState.layout;
+  const overlaySettings = editorState.overlaySettings;
+  const splitSettings = editorState.splitSettings;
+  const blendMode = editorState.blendMode;
+  const transparencies = editorState.transparencies;
+  const canvasSettings = editorState.canvasSettings;
+  const visualEffects = editorState.visualEffects;
+  const imageTransforms = editorState.imageTransforms;
+  const filterSettings = editorState.filterSettings;
+  const textLayers = editorState.textLayers;
+  const stickerLayers = editorState.stickerLayers;
+
+  // Create setter functions that update history
+  const setImages = useCallback(
+    (images: UploadedImage[]) => {
+      setEditorState({ ...editorState, images });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setLayout = useCallback(
+    (layout: LayoutType) => {
+      setEditorState({ ...editorState, layout });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setOverlaySettings = useCallback(
+    (overlaySettings: OverlaySettings) => {
+      setEditorState({ ...editorState, overlaySettings });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setSplitSettings = useCallback(
+    (splitSettings: SplitSettings) => {
+      setEditorState({ ...editorState, splitSettings });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setBlendMode = useCallback(
+    (blendMode: BlendMode) => {
+      setEditorState({ ...editorState, blendMode });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setTransparencies = useCallback(
+    (transparencies: ImageTransparency[]) => {
+      setEditorState({ ...editorState, transparencies });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setCanvasSettings = useCallback(
+    (canvasSettings: CanvasSettingsData) => {
+      setEditorState({ ...editorState, canvasSettings });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setVisualEffects = useCallback(
+    (visualEffects: VisualEffectsData) => {
+      setEditorState({ ...editorState, visualEffects });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setImageTransforms = useCallback(
+    (imageTransforms: ImageTransformData[]) => {
+      setEditorState({ ...editorState, imageTransforms });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setFilterSettings = useCallback(
+    (filterSettings: FilterSettings) => {
+      setEditorState({ ...editorState, filterSettings });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setTextLayers = useCallback(
+    (textLayers: TextLayer[]) => {
+      setEditorState({ ...editorState, textLayers });
+    },
+    [editorState, setEditorState]
+  );
+
+  const setStickerLayers = useCallback(
+    (stickerLayers: StickerLayer[]) => {
+      setEditorState({ ...editorState, stickerLayers });
+    },
+    [editorState, setEditorState]
+  );
 
   // Project management state
   const [currentProjectId, setCurrentProjectId] = useState<Id<"projects"> | null>(null);
@@ -102,6 +230,34 @@ function EditorInner() {
     currentProjectId ? { projectId: currentProjectId } : "skip"
   );
 
+  // Keyboard shortcuts for undo/redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Undo: Ctrl+Z (Windows/Linux) or Cmd+Z (Mac)
+      if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        if (canUndo) {
+          undo();
+          toast.success("Undo");
+        }
+      }
+      // Redo: Ctrl+Y (Windows/Linux) or Cmd+Shift+Z (Mac) or Ctrl+Shift+Z
+      else if (
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "z") ||
+        (e.ctrlKey && e.key === "y")
+      ) {
+        e.preventDefault();
+        if (canRedo) {
+          redo();
+          toast.success("Redo");
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [undo, redo, canUndo, canRedo]);
+
   // Load project when projectData is available
   useEffect(() => {
     if (!projectData) return;
@@ -116,28 +272,32 @@ function EditorInner() {
         order: img.order,
       };
     });
-    setImages(loadedImages);
 
     // Load settings
     const settings = projectData.settings;
-    setLayout(settings.layout as LayoutType);
-    setCanvasSettings({
-      width: settings.canvasWidth,
-      height: settings.canvasHeight,
-      backgroundColor: settings.backgroundColor,
+    
+    // Replace entire state at once to avoid multiple history entries
+    setEditorState({
+      images: loadedImages,
+      layout: settings.layout as LayoutType,
+      canvasSettings: {
+        width: settings.canvasWidth,
+        height: settings.canvasHeight,
+        backgroundColor: settings.backgroundColor,
+      },
+      blendMode: (settings.blendMode as BlendMode) || "normal",
+      overlaySettings: settings.overlaySettings || editorState.overlaySettings,
+      splitSettings: settings.splitSettings || editorState.splitSettings,
+      transparencies: settings.transparencies || [],
+      visualEffects: settings.visualEffects || editorState.visualEffects,
+      imageTransforms: settings.imageTransforms || [],
+      filterSettings: settings.filters || editorState.filterSettings,
+      textLayers: (settings.textLayers as TextLayer[]) || [],
+      stickerLayers: (settings.stickerLayers as StickerLayer[]) || [],
     });
 
-    if (settings.blendMode) setBlendMode(settings.blendMode as BlendMode);
-    if (settings.overlaySettings) setOverlaySettings(settings.overlaySettings);
-    if (settings.splitSettings) setSplitSettings(settings.splitSettings);
-    if (settings.transparencies) setTransparencies(settings.transparencies);
-    if (settings.visualEffects) setVisualEffects(settings.visualEffects);
-    if (settings.imageTransforms) setImageTransforms(settings.imageTransforms);
-    if (settings.filters) setFilterSettings(settings.filters);
-    if (settings.textLayers) setTextLayers(settings.textLayers as TextLayer[]);
-    if (settings.stickerLayers) setStickerLayers(settings.stickerLayers as StickerLayer[]);
-
     toast.success("Project loaded");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectData]);
 
   const generateProjectData = () => {
@@ -176,35 +336,39 @@ function EditorInner() {
   };
 
   const handleApplyTemplate = (template: TemplateSettings) => {
+    // Apply all template settings at once
+    const newState = { ...editorState };
+    
     // Apply canvas settings
-    setCanvasSettings(template.canvasSettings);
+    newState.canvasSettings = template.canvasSettings;
 
     // Apply layout if specified
     if (template.layout) {
-      setLayout(template.layout);
+      newState.layout = template.layout;
     }
 
     // Apply visual effects if specified
     if (template.visualEffects) {
-      setVisualEffects((prev) => ({
-        ...prev,
+      newState.visualEffects = {
+        ...newState.visualEffects,
         ...template.visualEffects,
-      }));
+      };
     }
 
     // Apply filters if specified
     if (template.filters) {
-      setFilterSettings((prev) => ({
-        ...prev,
+      newState.filterSettings = {
+        ...newState.filterSettings,
         ...template.filters,
-      }));
+      };
     }
 
     // Apply blend mode if specified
     if (template.blendMode) {
-      setBlendMode(template.blendMode);
+      newState.blendMode = template.blendMode;
     }
 
+    setEditorState(newState);
     toast.success(`Applied template: ${template.name}`);
   };
 
@@ -233,6 +397,31 @@ function EditorInner() {
           </div>
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <AdminLink />
+            
+            {/* Undo/Redo buttons */}
+            <div className="flex items-center gap-1 border-r pr-1 sm:pr-2 mr-1 sm:mr-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={undo}
+                disabled={!canUndo}
+                title="Undo (Ctrl+Z)"
+                className="h-8 w-8"
+              >
+                <Undo className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={redo}
+                disabled={!canRedo}
+                title="Redo (Ctrl+Y)"
+                className="h-8 w-8"
+              >
+                <Redo className="h-4 w-4" />
+              </Button>
+            </div>
+
             <Button
               variant="outline"
               size="sm"

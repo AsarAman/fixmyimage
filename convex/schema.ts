@@ -127,6 +127,25 @@ export default defineSchema({
         opacity: v.number(),
         zIndex: v.number(),
       }))),
+      animationSettings: v.optional(v.object({
+        enabled: v.boolean(),
+        duration: v.number(),
+        transition: v.union(
+          v.literal("none"),
+          v.literal("fade"),
+          v.literal("slide-left"),
+          v.literal("slide-right"),
+          v.literal("slide-up"),
+          v.literal("slide-down"),
+          v.literal("zoom-in"),
+          v.literal("zoom-out"),
+          v.literal("dissolve")
+        ),
+        transitionDuration: v.number(),
+        loop: v.boolean(),
+        loopCount: v.number(),
+        fps: v.number(),
+      })),
     }),
   }).index("by_user", ["userId"]),
 });

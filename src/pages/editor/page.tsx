@@ -24,6 +24,7 @@ import TextLayers, { type TextLayer } from "./_components/TextLayers";
 import Stickers, { type StickerLayer } from "./_components/Stickers";
 import Templates, { type TemplateSettings } from "./_components/Templates";
 import CropTool, { type CropData } from "./_components/CropTool";
+import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -46,6 +47,7 @@ interface EditorState {
   filterSettings: FilterSettings;
   textLayers: TextLayer[];
   stickerLayers: StickerLayer[];
+  animationSettings: AnimationSettings;
 }
 
 function AdminLink() {
@@ -109,6 +111,15 @@ function EditorInner() {
     },
     textLayers: [],
     stickerLayers: [],
+    animationSettings: {
+      enabled: false,
+      duration: 1.5,
+      transition: "fade",
+      transitionDuration: 0.5,
+      loop: true,
+      loopCount: 0,
+      fps: 30,
+    },
   };
 
   const {
@@ -134,6 +145,7 @@ function EditorInner() {
   const filterSettings = editorState.filterSettings;
   const textLayers = editorState.textLayers;
   const stickerLayers = editorState.stickerLayers;
+  const animationSettings = editorState.animationSettings;
 
   // Create setter functions that update history
   const setImages = useCallback(
@@ -227,6 +239,13 @@ function EditorInner() {
     [editorState, setEditorState]
   );
 
+  const setAnimationSettings = useCallback(
+    (animationSettings: AnimationSettings) => {
+      setEditorState({ ...editorState, animationSettings });
+    },
+    [editorState, setEditorState]
+  );
+
   // Project management state
   const [currentProjectId, setCurrentProjectId] = useState<Id<"projects"> | null>(null);
   const [currentProjectName, setCurrentProjectName] = useState("");
@@ -306,6 +325,7 @@ function EditorInner() {
       filterSettings: settings.filters || editorState.filterSettings,
       textLayers: (settings.textLayers as TextLayer[]) || [],
       stickerLayers: (settings.stickerLayers as StickerLayer[]) || [],
+      animationSettings: (settings.animationSettings as AnimationSettings) || editorState.animationSettings,
     });
 
     toast.success("Project loaded");
@@ -335,6 +355,7 @@ function EditorInner() {
         filters: filterSettings,
         textLayers,
         stickerLayers,
+        animationSettings,
       },
     };
   };
@@ -632,6 +653,22 @@ function EditorInner() {
                 <Stickers
                   stickerLayers={stickerLayers}
                   onChange={setStickerLayers}
+                />
+              </div>
+
+              {/* Animation Settings */}
+              <div className="md:col-span-2">
+                <AnimationSettingsComponent
+                  images={images}
+                  canvasSettings={canvasSettings}
+                  visualEffects={visualEffects}
+                  imageTransforms={imageTransforms}
+                  crops={crops}
+                  filterSettings={filterSettings}
+                  textLayers={textLayers}
+                  stickerLayers={stickerLayers}
+                  settings={animationSettings}
+                  onChange={setAnimationSettings}
                 />
               </div>
             </div>

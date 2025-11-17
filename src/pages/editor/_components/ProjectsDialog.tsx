@@ -22,12 +22,14 @@ interface ProjectsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onLoadProject: (projectId: Id<"projects">) => void;
+  onProjectDeleted?: (projectId: Id<"projects">) => void;
 }
 
 export default function ProjectsDialog({
   open,
   onOpenChange,
   onLoadProject,
+  onProjectDeleted,
 }: ProjectsDialogProps) {
   const projects = useQuery(api.projects.list);
   const removeProject = useMutation(api.projects.remove);
@@ -44,6 +46,10 @@ export default function ProjectsDialog({
     try {
       await removeProject({ projectId });
       toast.success("Project deleted");
+      // Notify parent if this was the current project
+      if (onProjectDeleted) {
+        onProjectDeleted(projectId);
+      }
     } catch (error) {
       if (error instanceof ConvexError) {
         const { message } = error.data as { code: string; message: string };

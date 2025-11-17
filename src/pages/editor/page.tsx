@@ -416,6 +416,16 @@ function EditorInner() {
     setCurrentProjectId(projectId);
   };
 
+  const handleProjectDeleted = (projectId: Id<"projects">) => {
+    // If the deleted project is the current one, clear it
+    if (currentProjectId === projectId) {
+      setCurrentProjectId(null);
+      setCurrentProjectName("");
+      setEditorState(initialState);
+      toast.info("Current project was deleted. Starting fresh.");
+    }
+  };
+
   const handleNewProject = () => {
     // Reset to initial state
     setEditorState(initialState);
@@ -897,6 +907,7 @@ function EditorInner() {
         open={projectsDialogOpen}
         onOpenChange={setProjectsDialogOpen}
         onLoadProject={handleLoadProject}
+        onProjectDeleted={handleProjectDeleted}
       />
       
       <SaveProjectDialog

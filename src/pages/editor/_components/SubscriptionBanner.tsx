@@ -17,7 +17,7 @@ export default function SubscriptionBanner() {
 
   if (isPremium) {
     return (
-      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10">
+      <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10 mb-6">
         <CardContent className="p-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
@@ -43,10 +43,10 @@ export default function SubscriptionBanner() {
       <Card
         className={
           isOut
-            ? "border-destructive/50 bg-destructive/5"
+            ? "border-destructive/50 bg-destructive/5 mb-6"
             : isLow
-              ? "border-orange-500/50 bg-orange-500/5"
-              : "border-border"
+              ? "border-orange-500/50 bg-orange-500/5 mb-6"
+              : "border-border mb-6"
         }
       >
         <CardContent className="p-3 flex items-center justify-between">

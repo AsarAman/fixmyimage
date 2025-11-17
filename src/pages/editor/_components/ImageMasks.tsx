@@ -159,25 +159,6 @@ export default function ImageMasks({ imageCount, masks, onChange }: ImageMasksPr
               </div>
             </div>
 
-            {/* Feather (Edge Softness) */}
-            {currentMask.shape !== "none" && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Edge Softness</Label>
-                  <span className="text-sm text-muted-foreground">
-                    {currentMask.feather}px
-                  </span>
-                </div>
-                <Slider
-                  value={[currentMask.feather]}
-                  onValueChange={([value]) => updateMask({ feather: value })}
-                  min={0}
-                  max={50}
-                  step={1}
-                />
-              </div>
-            )}
-
             {/* Invert Mask */}
             {currentMask.shape !== "none" && (
               <div className="flex items-center justify-between">
@@ -301,7 +282,7 @@ export default function ImageMasks({ imageCount, masks, onChange }: ImageMasksPr
         <div className="text-xs text-muted-foreground space-y-1 pt-2 border-t">
           <p>• Shape masks clip images to specific shapes</p>
           <p>• Gradient masks create smooth transitions and blending</p>
-          <p>• Edge softness controls the feathering at mask edges</p>
+          <p>• Invert option masks everything except the shape</p>
           <p>• Combine shapes with gradients for unique effects</p>
         </div>
       </CardContent>

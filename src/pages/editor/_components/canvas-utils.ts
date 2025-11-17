@@ -327,40 +327,11 @@ function drawImageWithEffects(
 
   // Apply shape mask if exists
   if (mask && mask.shape !== "none") {
-    ctx.save();
-    
-    // Apply feather effect with shadow blur
-    if (mask.feather > 0) {
-      ctx.shadowBlur = mask.feather;
-      ctx.shadowColor = "rgba(0, 0, 0, 1)";
-    }
-
     // Create mask path
     createShapeMaskPath(ctx, mask.shape, -width / 2, -height / 2, width, height);
     
     if (mask.invert) {
       // Invert mask by clipping to everything except the shape
-      ctx.rect(-width * 2, -height * 2, width * 4, height * 4);
-      ctx.clip("evenodd");
-    } else {
-      ctx.clip();
-    }
-    
-    ctx.shadowBlur = 0;
-    ctx.restore();
-    ctx.save();
-    
-    // Re-apply transformations after clip
-    ctx.translate(centerX, centerY);
-    ctx.rotate((transform.rotation * Math.PI) / 180);
-    ctx.scale(
-      transform.flipHorizontal ? -1 : 1,
-      transform.flipVertical ? -1 : 1
-    );
-    
-    // Re-create clip
-    createShapeMaskPath(ctx, mask.shape, -width / 2, -height / 2, width, height);
-    if (mask.invert) {
       ctx.rect(-width * 2, -height * 2, width * 4, height * 4);
       ctx.clip("evenodd");
     } else {
@@ -627,23 +598,6 @@ export function drawLayout(
           // Apply shape mask if exists
           const mask = getImageMask(index, masks);
           if (mask && mask.shape !== "none") {
-            ctx.save();
-            if (mask.feather > 0) {
-              ctx.shadowBlur = mask.feather;
-              ctx.shadowColor = "rgba(0, 0, 0, 1)";
-            }
-            createShapeMaskPath(ctx, mask.shape, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
-            if (mask.invert) {
-              ctx.rect(-scaledWidth * 2, -scaledHeight * 2, scaledWidth * 4, scaledHeight * 4);
-              ctx.clip("evenodd");
-            } else {
-              ctx.clip();
-            }
-            ctx.shadowBlur = 0;
-            ctx.restore();
-            ctx.save();
-            ctx.translate(x + scaledWidth / 2, y + scaledHeight / 2);
-            ctx.rotate((pos.rotation * Math.PI) / 180);
             createShapeMaskPath(ctx, mask.shape, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
             if (mask.invert) {
               ctx.rect(-scaledWidth * 2, -scaledHeight * 2, scaledWidth * 4, scaledHeight * 4);

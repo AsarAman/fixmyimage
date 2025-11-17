@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
@@ -7,9 +7,12 @@ import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ShieldCheck, Users, FolderOpen, Download, ArrowLeft, TrendingUp } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ShieldCheck, Users, MessageSquare, Mail, ArrowLeft } from "lucide-react";
 import UsersTable from "./_components/UsersTable";
 import PlatformStats from "./_components/PlatformStats";
+import TestimonialsManagement from "./_components/TestimonialsManagement";
+import ContactSubmissions from "./_components/ContactSubmissions";
 
 function AdminDashboardInner() {
   const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
@@ -64,17 +67,64 @@ function AdminDashboardInner() {
 
         <PlatformStats />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg sm:text-xl">User Management</CardTitle>
-            <CardDescription className="text-sm">
-              View and manage all users and their subscriptions
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="px-0 sm:px-6">
-            <UsersTable />
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="users" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 lg:w-auto">
+            <TabsTrigger value="users" className="gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Users</span>
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="gap-2">
+              <MessageSquare className="h-4 w-4" />
+              <span className="hidden sm:inline">Testimonials</span>
+            </TabsTrigger>
+            <TabsTrigger value="contacts" className="gap-2">
+              <Mail className="h-4 w-4" />
+              <span className="hidden sm:inline">Contacts</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="users">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">User Management</CardTitle>
+                <CardDescription className="text-sm">
+                  View and manage all users and their subscriptions
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-0 sm:px-6">
+                <UsersTable />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="testimonials">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">Testimonials Management</CardTitle>
+                <CardDescription className="text-sm">
+                  Review and approve user testimonials
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TestimonialsManagement />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="contacts">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">Contact Submissions</CardTitle>
+                <CardDescription className="text-sm">
+                  View and respond to user inquiries
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ContactSubmissions />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

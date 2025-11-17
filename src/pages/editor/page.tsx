@@ -21,6 +21,7 @@ import ImageTransform, { type ImageTransformData } from "./_components/ImageTran
 import Filters, { type FilterSettings } from "./_components/Filters";
 import TextLayers, { type TextLayer } from "./_components/TextLayers";
 import Stickers, { type StickerLayer } from "./_components/Stickers";
+import Templates, { type TemplateSettings } from "./_components/Templates";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -172,6 +173,39 @@ function EditorInner() {
     setCurrentProjectId(projectId);
   };
 
+  const handleApplyTemplate = (template: TemplateSettings) => {
+    // Apply canvas settings
+    setCanvasSettings(template.canvasSettings);
+
+    // Apply layout if specified
+    if (template.layout) {
+      setLayout(template.layout);
+    }
+
+    // Apply visual effects if specified
+    if (template.visualEffects) {
+      setVisualEffects((prev) => ({
+        ...prev,
+        ...template.visualEffects,
+      }));
+    }
+
+    // Apply filters if specified
+    if (template.filters) {
+      setFilterSettings((prev) => ({
+        ...prev,
+        ...template.filters,
+      }));
+    }
+
+    // Apply blend mode if specified
+    if (template.blendMode) {
+      setBlendMode(template.blendMode);
+    }
+
+    toast.success(`Applied template: ${template.name}`);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -278,6 +312,11 @@ function EditorInner() {
 
           {/* Controls Section */}
           <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {/* Templates & Presets */}
+            <div className="md:col-span-2 lg:col-span-3">
+              <Templates onApplyTemplate={handleApplyTemplate} />
+            </div>
+
             {/* Image Upload */}
             <div className="md:col-span-2 lg:col-span-3">
               <ImageUpload

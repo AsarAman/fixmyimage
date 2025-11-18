@@ -31,10 +31,10 @@ const PRESET_GRADIENTS = [
 
 // Preset patterns
 const PRESET_PATTERNS = [
-  { name: "Dots", value: "radial-gradient(circle, #000 1px, transparent 1px)", size: "20px 20px" },
-  { name: "Grid", value: "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)", size: "20px 20px" },
-  { name: "Diagonal", value: "repeating-linear-gradient(45deg, transparent, transparent 10px, #000 10px, #000 11px)", size: "auto" },
-  { name: "Waves", value: "repeating-linear-gradient(0deg, #667eea 0px, #764ba2 20px)", size: "auto" },
+  { name: "Dots", type: "dots" as const },
+  { name: "Grid", type: "grid" as const },
+  { name: "Diagonal", type: "diagonal" as const },
+  { name: "Checkerboard", type: "checkerboard" as const },
 ];
 
 // Preset background images from Unsplash
@@ -53,6 +53,77 @@ const PRESET_IMAGES = [
   { name: "Pattern 2", url: "https://images.unsplash.com/photo-1605106702842-01a887a31122?w=1080" },
 ];
 
+// Pattern preview component
+function PatternPreview({ patternType }: { patternType: string }) {
+  const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const size = 20;
+    canvas.width = 200;
+    canvas.height = 80;
+
+    // Fill background
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Create pattern
+    const patternCanvas = document.createElement("canvas");
+    const patternCtx = patternCanvas.getContext("2d");
+    if (!patternCtx) return;
+
+    patternCanvas.width = size;
+    patternCanvas.height = size;
+
+    // Fill pattern background
+    patternCtx.fillStyle = "#ffffff";
+    patternCtx.fillRect(0, 0, size, size);
+
+    // Draw pattern
+    patternCtx.fillStyle = "#000000";
+    patternCtx.strokeStyle = "#000000";
+    patternCtx.lineWidth = 1;
+
+    switch (patternType) {
+      case "dots":
+        patternCtx.beginPath();
+        patternCtx.arc(size / 2, size / 2, 2, 0, Math.PI * 2);
+        patternCtx.fill();
+        break;
+      case "grid":
+        patternCtx.beginPath();
+        patternCtx.moveTo(0, 0);
+        patternCtx.lineTo(size, 0);
+        patternCtx.moveTo(0, 0);
+        patternCtx.lineTo(0, size);
+        patternCtx.stroke();
+        break;
+      case "diagonal":
+        patternCtx.beginPath();
+        patternCtx.moveTo(0, size);
+        patternCtx.lineTo(size, 0);
+        patternCtx.stroke();
+        break;
+      case "checkerboard": {
+        const half = size / 2;
+        patternCtx.fillRect(0, 0, half, half);
+        patternCtx.fillRect(half, half, half, half);
+        break;
+      }
+    }
+
+    const pattern = ctx.createPattern(patternCanvas, "repeat");
+    if (pattern) {
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }, [patternType]);
+
+  return <canvas ref={canvasRef} className="w-full h-full" />;
+}
+
 export default function BackgroundChanger({
   images,
   onImageUpdate,
@@ -63,8 +134,63 @@ export default function BackgroundChanger({
   const [uploadingCustomBg, setUploadingCustomBg] = useState(false);
   const generateUploadUrl = useMutation(api.projects.generateUploadUrl);
 
+  const createPatternCanvas = (patternType: string, size: number): HTMLCanvasElement => {
+    const patternCanvas = document.createElement("canvas");
+    const patternCtx = patternCanvas.getContext("2d");
+    if (!patternCtx) throw new Error("Failed to create pattern context");
+
+    patternCanvas.width = size;
+    patternCanvas.height = size;
+
+    // Fill with white background
+    patternCtx.fillStyle = "#ffffff";
+    patternCtx.fillRect(0, 0, size, size);
+
+    // Draw pattern
+    patternCtx.fillStyle = "#000000";
+    patternCtx.strokeStyle = "#000000";
+    patternCtx.lineWidth = 1;
+
+    switch (patternType) {
+      case "dots":
+        // Draw a dot in the center
+        patternCtx.beginPath();
+        patternCtx.arc(size / 2, size / 2, 2, 0, Math.PI * 2);
+        patternCtx.fill();
+        break;
+
+      case "grid":
+        // Draw grid lines
+        patternCtx.beginPath();
+        patternCtx.moveTo(0, 0);
+        patternCtx.lineTo(size, 0);
+        patternCtx.moveTo(0, 0);
+        patternCtx.lineTo(0, size);
+        patternCtx.stroke();
+        break;
+
+      case "diagonal":
+        // Draw diagonal lines
+        patternCtx.beginPath();
+        patternCtx.moveTo(0, size);
+        patternCtx.lineTo(size, 0);
+        patternCtx.stroke();
+        break;
+
+      case "checkerboard": {
+        // Draw checkerboard
+        const half = size / 2;
+        patternCtx.fillRect(0, 0, half, half);
+        patternCtx.fillRect(half, half, half, half);
+        break;
+      }
+    }
+
+    return patternCanvas;
+  };
+
   const applyBackground = useCallback(
-    async (backgroundStyle: string, isImage = false, imageUrl = "") => {
+    async (backgroundStyle: string, isImage = false, imageUrl = "", patternType = "") => {
       if (processing) return;
 
       setProcessing(true);
@@ -99,7 +225,15 @@ export default function BackgroundChanger({
         canvas.height = img.height;
 
         // Draw background
-        if (isImage && imageUrl) {
+        if (patternType) {
+          // Create and apply pattern
+          const patternCanvas = createPatternCanvas(patternType, 20);
+          const pattern = ctx.createPattern(patternCanvas, "repeat");
+          if (pattern) {
+            ctx.fillStyle = pattern;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+        } else if (isImage && imageUrl) {
           // Background image
           const bgImg = new Image();
           if (!imageUrl.startsWith("blob:")) {
@@ -301,20 +435,11 @@ export default function BackgroundChanger({
               {PRESET_PATTERNS.map((pattern) => (
                 <button
                   key={pattern.name}
-                  onClick={() => {
-                    const bgStyle = `${pattern.value}`;
-                    applyBackground(bgStyle);
-                  }}
+                  onClick={() => applyBackground("", false, "", pattern.type)}
                   disabled={processing}
                   className="group relative h-20 rounded border-2 border-black overflow-hidden hover:shadow-neo-sm transition-all bg-white"
                 >
-                  <div
-                    className="w-full h-full"
-                    style={{
-                      background: pattern.value,
-                      backgroundSize: pattern.size,
-                    }}
-                  />
+                  <PatternPreview patternType={pattern.type} />
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="text-white text-xs font-bold">
                       {pattern.name}

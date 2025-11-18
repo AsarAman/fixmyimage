@@ -5,7 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Palette, Upload as UploadIcon, Image as ImageIcon, Sparkles } from "lucide-react";
+import { Palette, Upload as UploadIcon, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import type { UploadedImage } from "./ImageUpload";
 import { useMutation } from "convex/react";
@@ -67,23 +68,30 @@ export default function BackgroundChanger({
       if (processing) return;
 
       setProcessing(true);
+      toast.info("Applying background...");
+
       try {
         const image = images[selectedImageIndex];
-        if (!image) return;
+        if (!image) {
+          throw new Error("No image selected");
+        }
 
         // Create canvas
         const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (!ctx) throw new Error("Failed to get canvas context");
 
         // Load the foreground image
         const img = new Image();
-        img.crossOrigin = "anonymous";
+        // Only set crossOrigin for external URLs, not blob URLs
+        if (!image.preview.startsWith("blob:")) {
+          img.crossOrigin = "anonymous";
+        }
         img.src = image.preview;
 
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error("Failed to load image"));
         });
 
         canvas.width = img.width;
@@ -91,48 +99,37 @@ export default function BackgroundChanger({
 
         // Draw background
         if (isImage && imageUrl) {
+          // Background image
           const bgImg = new Image();
-          bgImg.crossOrigin = "anonymous";
+          if (!imageUrl.startsWith("blob:")) {
+            bgImg.crossOrigin = "anonymous";
+          }
           bgImg.src = imageUrl;
-          await new Promise((resolve, reject) => {
-            bgImg.onload = resolve;
-            bgImg.onerror = reject;
+          
+          await new Promise<void>((resolve, reject) => {
+            bgImg.onload = () => resolve();
+            bgImg.onerror = () => reject(new Error("Failed to load background image"));
           });
+          
           ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
         } else if (backgroundStyle.includes("gradient")) {
-          // Parse gradient and draw
-          const tempDiv = document.createElement("div");
-          tempDiv.style.width = `${canvas.width}px`;
-          tempDiv.style.height = `${canvas.height}px`;
-          tempDiv.style.background = backgroundStyle;
-          document.body.appendChild(tempDiv);
+          // Extract gradient colors and create canvas gradient
+          const colorMatches = backgroundStyle.match(/#[0-9A-Fa-f]{6}/g) || [];
           
-          // Use a temporary canvas to capture the gradient
-          const gradientCanvas = document.createElement("canvas");
-          gradientCanvas.width = canvas.width;
-          gradientCanvas.height = canvas.height;
-          const gradientCtx = gradientCanvas.getContext("2d");
-          
-          if (gradientCtx) {
-            // Extract gradient colors and create canvas gradient
-            if (backgroundStyle.includes("linear-gradient")) {
-              const gradient = gradientCtx.createLinearGradient(0, 0, canvas.width, canvas.height);
-              // Simple approach: extract color stops
-              const matches = backgroundStyle.match(/#[0-9A-Fa-f]{6}/g) || [];
-              matches.forEach((color, i) => {
-                gradient.addColorStop(i / (matches.length - 1), color);
-              });
-              gradientCtx.fillStyle = gradient;
-            } else {
-              gradientCtx.fillStyle = solidColor;
-            }
-            gradientCtx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(gradientCanvas, 0, 0);
+          if (colorMatches.length >= 2) {
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            colorMatches.forEach((color, i) => {
+              gradient.addColorStop(i / (colorMatches.length - 1), color);
+            });
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          } else {
+            // Fallback to solid color
+            ctx.fillStyle = solidColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
-          
-          document.body.removeChild(tempDiv);
         } else {
-          // Solid color or pattern
+          // Solid color
           ctx.fillStyle = backgroundStyle;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
@@ -146,11 +143,14 @@ export default function BackgroundChanger({
             const url = URL.createObjectURL(blob);
             onImageUpdate(selectedImageIndex, url);
             toast.success("Background applied!");
+          } else {
+            throw new Error("Failed to create blob");
           }
         }, "image/png");
       } catch (error) {
         console.error("Background application error:", error);
-        toast.error("Failed to apply background");
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
+        toast.error(`Failed to apply background: ${errorMessage}`);
       } finally {
         setProcessing(false);
       }
@@ -166,17 +166,7 @@ export default function BackgroundChanger({
 
     setUploadingCustomBg(true);
     try {
-      // Upload to Convex storage
-      const uploadUrl = await generateUploadUrl();
-      const result = await fetch(uploadUrl, {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-
-      const { storageId } = await result.json();
-      
-      // For simplicity, we'll use a blob URL
+      // Create blob URL directly
       const url = URL.createObjectURL(file);
       await applyBackground("", true, url);
     } catch (error) {
@@ -200,6 +190,13 @@ export default function BackgroundChanger({
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-4">
+        <Alert className="border-2 border-black">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-sm">
+            💡 Tip: Use "Remove Background" first for best results! Backgrounds work best on transparent images.
+          </AlertDescription>
+        </Alert>
+
         {/* Image selector */}
         <div className="space-y-2">
           <Label className="font-bold">Select Image</Label>

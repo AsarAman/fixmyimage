@@ -17,8 +17,9 @@ export function DefaultProviders({ children }: { children: React.ReactNode }) {
             <TooltipProvider>
               <ThemeProvider
                 attribute="class"
-                defaultTheme="system"
-                enableSystem
+                defaultTheme="light"
+                enableSystem={false}
+                forcedTheme="light"
               >
                 <Toaster />
                 {children}

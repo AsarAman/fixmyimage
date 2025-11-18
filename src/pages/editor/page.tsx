@@ -477,14 +477,23 @@ function EditorInner() {
   };
 
   const handleImageUpdate = useCallback(
-    (index: number, newPreview: string) => {
+    (index: number, newPreview: string, isTransparent = false) => {
       const updatedImages = [...images];
       if (updatedImages[index]) {
-        // Create a new File object for the updated image
-        updatedImages[index] = {
-          ...updatedImages[index],
-          preview: newPreview,
-        };
+        if (isTransparent) {
+          // Store as transparent version
+          updatedImages[index] = {
+            ...updatedImages[index],
+            transparentPreview: newPreview,
+            preview: newPreview, // Also update preview
+          };
+        } else {
+          // Regular preview update (for background changes)
+          updatedImages[index] = {
+            ...updatedImages[index],
+            preview: newPreview,
+          };
+        }
         setImages(updatedImages);
       }
     },

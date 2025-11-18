@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface BackgroundRemovalProps {
   images: UploadedImage[];
-  onImageUpdate: (index: number, newPreview: string) => void;
+  onImageUpdate: (index: number, newPreview: string, isTransparent?: boolean) => void;
 }
 
 export default function BackgroundRemoval({
@@ -53,8 +53,8 @@ export default function BackgroundRemoval({
       
       setProgress(100);
 
-      // Update the image
-      onImageUpdate(index, url);
+      // Update the image and mark as transparent
+      onImageUpdate(index, url, true);
 
       toast.success("Background removed successfully!");
     } catch (error) {

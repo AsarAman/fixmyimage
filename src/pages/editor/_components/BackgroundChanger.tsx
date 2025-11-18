@@ -14,7 +14,7 @@ import { api } from "@/convex/_generated/api.js";
 
 interface BackgroundChangerProps {
   images: UploadedImage[];
-  onImageUpdate: (index: number, newPreview: string) => void;
+  onImageUpdate: (index: number, newPreview: string, isTransparent?: boolean) => void;
 }
 
 // Preset gradients
@@ -81,13 +81,14 @@ export default function BackgroundChanger({
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (!ctx) throw new Error("Failed to get canvas context");
 
-        // Load the foreground image
+        // Load the foreground image - use transparent version if available
         const img = new Image();
+        const sourceUrl = image.transparentPreview || image.preview;
         // Only set crossOrigin for external URLs, not blob URLs
-        if (!image.preview.startsWith("blob:")) {
+        if (!sourceUrl.startsWith("blob:")) {
           img.crossOrigin = "anonymous";
         }
-        img.src = image.preview;
+        img.src = sourceUrl;
 
         await new Promise<void>((resolve, reject) => {
           img.onload = () => resolve();
@@ -205,7 +206,7 @@ export default function BackgroundChanger({
               <button
                 key={index}
                 onClick={() => setSelectedImageIndex(index)}
-                className={`shrink-0 rounded border-2 transition-all ${
+                className={`shrink-0 rounded border-2 transition-all relative ${
                   selectedImageIndex === index
                     ? "border-neo-pink shadow-neo-sm"
                     : "border-black hover:border-neo-blue"
@@ -216,9 +217,19 @@ export default function BackgroundChanger({
                   alt={`Image ${index + 1}`}
                   className="h-16 w-16 object-cover rounded"
                 />
+                {image.transparentPreview && (
+                  <div className="absolute -top-1 -right-1 h-4 w-4 bg-green-500 border-2 border-black rounded-full flex items-center justify-center">
+                    <span className="text-white text-[8px] font-bold">✓</span>
+                  </div>
+                )}
               </button>
             ))}
           </div>
+          {images[selectedImageIndex]?.transparentPreview ? (
+            <p className="text-xs text-green-600 font-bold">✓ Transparent background detected - ready for new backgrounds!</p>
+          ) : (
+            <p className="text-xs text-amber-600 font-bold">⚠ Use "Remove Background" first for best results</p>
+          )}
         </div>
 
         {/* Background options */}

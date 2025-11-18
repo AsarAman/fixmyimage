@@ -27,6 +27,7 @@ interface UploadedImage {
   preview: string;
   storageId?: string;
   order: number;
+  transparentPreview?: string; // Stores the version with background removed
 }
 
 interface ImageUploadProps {

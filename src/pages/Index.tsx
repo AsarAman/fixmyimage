@@ -1,10 +1,13 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Authenticated, Unauthenticated } from "convex/react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
-import { Layers, Sparkles, Download, Zap, ShieldCheck } from "lucide-react";
+import { Layers, Sparkles, Download, Zap, ShieldCheck, Clock, FolderOpen, ArrowRight, Image as ImageIcon } from "lucide-react";
+import type { Id } from "@/convex/_generated/dataModel.d.ts";
 
 function AdminLink() {
   const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
@@ -18,6 +21,107 @@ function AdminLink() {
         Admin
       </Link>
     </Button>
+  );
+}
+
+function RecentProjects() {
+  const recentProjects = useQuery(api.projects.listRecent, { limit: 6 });
+  const navigate = useNavigate();
+
+  if (recentProjects === undefined) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-48" />
+        ))}
+      </div>
+    );
+  }
+
+  if (recentProjects.length === 0) {
+    return (
+      <Card className="border-dashed">
+        <CardContent className="py-12 text-center space-y-4">
+          <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto">
+            <FolderOpen className="h-8 w-8 text-muted-foreground" />
+          </div>
+          <div>
+            <p className="font-medium">No projects yet</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Start creating your first image fusion project
+            </p>
+          </div>
+          <Button asChild>
+            <Link to="/editor">
+              Create Project
+              <Zap className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {recentProjects.map((project) => (
+          <Card
+            key={project._id}
+            className="group cursor-pointer hover:shadow-lg transition-all overflow-hidden"
+            onClick={() => navigate(`/editor?project=${project._id}`)}
+          >
+            <div className="aspect-video bg-muted relative overflow-hidden">
+              {project.imageUrls && project.imageUrls.length > 0 ? (
+                <div className="grid grid-cols-2 gap-1 w-full h-full p-2">
+                  {project.imageUrls.slice(0, 4).map((img, idx) => (
+                    <img
+                      key={idx}
+                      src={img.url || ""}
+                      alt=""
+                      className="w-full h-full object-cover rounded"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <ImageIcon className="h-12 w-12 text-muted-foreground" />
+                </div>
+              )}
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button size="sm" variant="secondary">
+                    Open Project
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <CardContent className="p-4">
+              <h3 className="font-semibold truncate mb-2">{project.name}</h3>
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>{project.images.length} images</span>
+                <span className="capitalize">{project.settings.layout}</span>
+              </div>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mt-2">
+                <Clock className="h-3 w-3" />
+                {new Date(project._creationTime).toLocaleDateString()}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {recentProjects.length >= 6 && (
+        <div className="text-center">
+          <Button variant="outline" asChild>
+            <Link to="/editor">
+              View All Projects
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -87,6 +191,25 @@ export default function Index() {
           </div>
         </div>
       </section>
+
+      {/* Recent Projects Section - Only for authenticated users */}
+      <Authenticated>
+        <section className="max-w-screen-xl mx-auto px-4 py-12 sm:py-16">
+          <div className="flex items-center justify-between mb-6 sm:mb-8">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold">Recent Projects</h2>
+              <p className="text-muted-foreground mt-1">Pick up where you left off</p>
+            </div>
+            <Button variant="ghost" asChild className="hidden sm:flex">
+              <Link to="/editor">
+                View All
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <RecentProjects />
+        </section>
+      </Authenticated>
 
       {/* Features Section */}
       <section className="max-w-screen-xl mx-auto px-4 py-12 sm:py-16 md:py-20">

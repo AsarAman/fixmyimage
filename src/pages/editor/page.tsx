@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 import { useQuery } from "convex/react";
@@ -285,6 +285,19 @@ function EditorInner() {
   });
   const [resetKey, setResetKey] = useState(0);
 
+  // Check URL for project parameter
+  const [searchParams, setSearchParams] = useSearchParams();
+  
+  // Load project from URL parameter on mount
+  useEffect(() => {
+    const projectId = searchParams.get("project");
+    if (projectId) {
+      setCurrentProjectId(projectId as Id<"projects">);
+      // Clear the URL parameter after loading
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams]);
+
   // Load project data if we have a project ID
   const projectData = useQuery(
     api.projects.get,
@@ -322,6 +335,9 @@ function EditorInner() {
   // Load project when projectData is available
   useEffect(() => {
     if (!projectData) return;
+
+    // Set project name
+    setCurrentProjectName(projectData.name);
 
     // Load images
     const loadedImages: UploadedImage[] = projectData.images.map((img, index) => {

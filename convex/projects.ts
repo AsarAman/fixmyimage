@@ -272,6 +272,45 @@ export const list = query({
   },
 });
 
+export const listRecent = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return [];
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (!user) {
+      return [];
+    }
+
+    const projects = await ctx.db
+      .query("projects")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .order("desc")
+      .take(args.limit || 6);
+
+    return await Promise.all(
+      projects.map(async (project) => ({
+        ...project,
+        imageUrls: await Promise.all(
+          project.images.map(async (img) => ({
+            url: await ctx.storage.getUrl(img.storageId),
+            order: img.order,
+          }))
+        ),
+      }))
+    );
+  },
+});
+
 export const get = query({
   args: { projectId: v.id("projects") },
   handler: async (ctx, args) => {

@@ -305,25 +305,26 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] border-4 border-black shadow-neo">
-        <DialogHeader className="border-b-4 border-black bg-neo-yellow pb-4">
-          <DialogTitle className="text-2xl font-black uppercase">
+      <DialogContent className="max-w-[95vw] sm:max-w-[90vw] lg:max-w-6xl max-h-[90vh] border-4 border-black shadow-neo overflow-hidden flex flex-col">
+        <DialogHeader className="border-b-4 border-black bg-neo-yellow pb-4 shrink-0">
+          <DialogTitle className="text-xl sm:text-2xl font-black uppercase">
             Batch Processing
           </DialogTitle>
-          <p className="text-sm font-bold text-foreground/80">
+          <p className="text-xs sm:text-sm font-bold text-foreground/80">
             Apply the same edits to multiple images at once
           </p>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        <ScrollArea className="flex-1">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 p-4 sm:p-6">
           {/* Left side - Images */}
           <div className="lg:col-span-2 space-y-4">
             {/* Upload area */}
             <Card className="border-4 border-black shadow-neo-sm">
               <CardHeader className="pb-3 bg-neo-blue/10">
-                <CardTitle className="text-lg font-black uppercase flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <ImageIcon className="h-5 w-5" />
+                <CardTitle className="text-base sm:text-lg font-black uppercase flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 sm:gap-2">
+                    <ImageIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                     Images ({images.length})
                   </span>
                   {images.length > 0 && (
@@ -331,7 +332,7 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                       variant="ghost"
                       size="sm"
                       onClick={handleClearAll}
-                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs"
+                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs h-7"
                     >
                       Clear All
                     </Button>
@@ -344,13 +345,13 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                   onDrop={handleDrop}
                   onDragOver={(e) => e.preventDefault()}
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-4 border-dashed border-black bg-background hover:bg-neo-yellow/10 rounded-lg p-8 text-center cursor-pointer transition-all"
+                  className="border-4 border-dashed border-black bg-background hover:bg-neo-yellow/10 rounded-lg p-4 sm:p-8 text-center cursor-pointer transition-all"
                 >
-                  <Upload className="h-12 w-12 mx-auto mb-4" />
-                  <p className="font-bold text-lg mb-2">
+                  <Upload className="h-8 w-8 sm:h-12 sm:w-12 mx-auto mb-2 sm:mb-4" />
+                  <p className="font-bold text-sm sm:text-lg mb-1 sm:mb-2">
                     Drop images here or click to upload
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Supports JPG, PNG, WebP, GIF
                   </p>
                   <input
@@ -365,8 +366,8 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
 
                 {/* Images grid */}
                 {images.length > 0 && (
-                  <ScrollArea className="h-[300px] mt-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <ScrollArea className="h-[200px] sm:h-[250px] lg:h-[300px] mt-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                       {images.map((image) => (
                         <div
                           key={image.id}
@@ -375,19 +376,22 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                           <img
                             src={image.url}
                             alt={image.name}
-                            className="w-full h-32 object-cover"
+                            className="w-full h-24 sm:h-32 object-cover"
                           />
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleRemoveImage(image.id)}
-                            className="absolute top-1 right-1 h-6 w-6 border-2 border-black bg-white shadow-neo-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveImage(image.id);
+                            }}
+                            className="absolute top-1 right-1 h-6 w-6 border-2 border-black bg-white shadow-neo-sm opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                           >
                             <X className="h-3 w-3" />
                           </Button>
                           {image.processed && (
-                            <Badge className="absolute bottom-1 left-1 bg-green-500 border-2 border-black">
-                              <Check className="h-3 w-3 mr-1" />
+                            <Badge className="absolute bottom-8 sm:bottom-7 left-1 bg-green-500 border-2 border-black text-xs">
+                              <Check className="h-2 w-2 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
                               Done
                             </Badge>
                           )}
@@ -407,24 +411,24 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
           <div className="space-y-4">
             <Card className="border-4 border-black shadow-neo-sm">
               <CardHeader className="pb-3 bg-neo-pink/10">
-                <CardTitle className="text-lg font-black uppercase">
+                <CardTitle className="text-base sm:text-lg font-black uppercase">
                   Batch Settings
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
                 <Tabs defaultValue="filters" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3 border-2 border-black">
+                  <TabsList className="grid w-full grid-cols-3 border-2 border-black text-xs sm:text-sm">
                     <TabsTrigger value="filters">Filters</TabsTrigger>
                     <TabsTrigger value="resize">Resize</TabsTrigger>
                     <TabsTrigger value="export">Export</TabsTrigger>
                   </TabsList>
 
-                  <TabsContent value="filters" className="space-y-4 mt-4">
-                    <ScrollArea className="h-[350px] pr-4">
-                      <div className="space-y-4">
+                  <TabsContent value="filters" className="space-y-3 sm:space-y-4 mt-4">
+                    <ScrollArea className="h-[300px] sm:h-[350px] pr-2 sm:pr-4">
+                      <div className="space-y-3 sm:space-y-4">
                         <div>
-                          <Label className="font-bold">Brightness</Label>
-                          <div className="flex items-center gap-3 mt-2">
+                          <Label className="font-bold text-xs sm:text-sm">Brightness</Label>
+                          <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                             <Slider
                               value={[settings.brightness]}
                               onValueChange={([v]) =>
@@ -435,15 +439,15 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                               step={1}
                               className="flex-1"
                             />
-                            <span className="text-sm font-bold w-12 text-right">
+                            <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                               {settings.brightness}%
                             </span>
                           </div>
                         </div>
 
                         <div>
-                          <Label className="font-bold">Contrast</Label>
-                          <div className="flex items-center gap-3 mt-2">
+                          <Label className="font-bold text-xs sm:text-sm">Contrast</Label>
+                          <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                             <Slider
                               value={[settings.contrast]}
                               onValueChange={([v]) =>
@@ -454,15 +458,15 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                               step={1}
                               className="flex-1"
                             />
-                            <span className="text-sm font-bold w-12 text-right">
+                            <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                               {settings.contrast}%
                             </span>
                           </div>
                         </div>
 
                         <div>
-                          <Label className="font-bold">Saturation</Label>
-                          <div className="flex items-center gap-3 mt-2">
+                          <Label className="font-bold text-xs sm:text-sm">Saturation</Label>
+                          <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                             <Slider
                               value={[settings.saturation]}
                               onValueChange={([v]) =>
@@ -473,15 +477,15 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                               step={1}
                               className="flex-1"
                             />
-                            <span className="text-sm font-bold w-12 text-right">
+                            <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                               {settings.saturation}%
                             </span>
                           </div>
                         </div>
 
                         <div>
-                          <Label className="font-bold">Blur</Label>
-                          <div className="flex items-center gap-3 mt-2">
+                          <Label className="font-bold text-xs sm:text-sm">Blur</Label>
+                          <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                             <Slider
                               value={[settings.blur]}
                               onValueChange={([v]) =>
@@ -492,15 +496,15 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                               step={1}
                               className="flex-1"
                             />
-                            <span className="text-sm font-bold w-12 text-right">
+                            <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                               {settings.blur}px
                             </span>
                           </div>
                         </div>
 
                         <div>
-                          <Label className="font-bold">Hue Rotate</Label>
-                          <div className="flex items-center gap-3 mt-2">
+                          <Label className="font-bold text-xs sm:text-sm">Hue Rotate</Label>
+                          <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                             <Slider
                               value={[settings.hueRotate]}
                               onValueChange={([v]) =>
@@ -511,20 +515,20 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                               step={1}
                               className="flex-1"
                             />
-                            <span className="text-sm font-bold w-12 text-right">
+                            <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                               {settings.hueRotate}°
                             </span>
                           </div>
                         </div>
 
-                        <div className="space-y-2 pt-2 border-t-2 border-black">
+                        <div className="space-y-1.5 sm:space-y-2 pt-2 border-t-2 border-black">
                           <Button
                             variant={settings.grayscale ? "default" : "outline"}
                             size="sm"
                             onClick={() =>
                               setSettings((s) => ({ ...s, grayscale: !s.grayscale }))
                             }
-                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs sm:text-sm h-8 sm:h-9"
                           >
                             Grayscale
                           </Button>
@@ -534,7 +538,7 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                             onClick={() =>
                               setSettings((s) => ({ ...s, sepia: !s.sepia }))
                             }
-                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs sm:text-sm h-8 sm:h-9"
                           >
                             Sepia
                           </Button>
@@ -544,7 +548,7 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                             onClick={() =>
                               setSettings((s) => ({ ...s, invert: !s.invert }))
                             }
-                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                            className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs sm:text-sm h-8 sm:h-9"
                           >
                             Invert
                           </Button>
@@ -553,9 +557,9 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                     </ScrollArea>
                   </TabsContent>
 
-                  <TabsContent value="resize" className="space-y-4 mt-4">
+                  <TabsContent value="resize" className="space-y-3 sm:space-y-4 mt-4">
                     <div>
-                      <Label className="font-bold">Width (px)</Label>
+                      <Label className="font-bold text-xs sm:text-sm">Width (px)</Label>
                       <Input
                         type="number"
                         min={0}
@@ -567,11 +571,11 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                           }))
                         }
                         placeholder="Original"
-                        className="mt-2 border-2 border-black shadow-neo-sm font-bold"
+                        className="mt-1.5 sm:mt-2 border-2 border-black shadow-neo-sm font-bold text-sm"
                       />
                     </div>
                     <div>
-                      <Label className="font-bold">Height (px)</Label>
+                      <Label className="font-bold text-xs sm:text-sm">Height (px)</Label>
                       <Input
                         type="number"
                         min={0}
@@ -583,7 +587,7 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                           }))
                         }
                         placeholder="Original"
-                        className="mt-2 border-2 border-black shadow-neo-sm font-bold"
+                        className="mt-1.5 sm:mt-2 border-2 border-black shadow-neo-sm font-bold text-sm"
                       />
                     </div>
                     <Button
@@ -595,29 +599,29 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                           maintainAspectRatio: !s.maintainAspectRatio,
                         }))
                       }
-                      className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                      className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-xs sm:text-sm h-8 sm:h-9"
                     >
                       Maintain Aspect Ratio
                     </Button>
-                    <div className="p-3 border-2 border-black bg-neo-blue/10 rounded">
-                      <p className="text-xs font-bold flex items-start gap-2">
-                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                        Leave width or height at 0 to keep original size. Enable
-                        aspect ratio to auto-calculate the other dimension.
+                    <div className="p-2 sm:p-3 border-2 border-black bg-neo-blue/10 rounded">
+                      <p className="text-xs font-bold flex items-start gap-1.5 sm:gap-2">
+                        <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4 shrink-0 mt-0.5" />
+                        <span>Leave width or height at 0 to keep original size. Enable
+                        aspect ratio to auto-calculate the other dimension.</span>
                       </p>
                     </div>
                   </TabsContent>
 
-                  <TabsContent value="export" className="space-y-4 mt-4">
+                  <TabsContent value="export" className="space-y-3 sm:space-y-4 mt-4">
                     <div>
-                      <Label className="font-bold">Format</Label>
+                      <Label className="font-bold text-xs sm:text-sm">Format</Label>
                       <Select
                         value={settings.format}
                         onValueChange={(v: "png" | "jpeg" | "webp") =>
                           setSettings((s) => ({ ...s, format: v }))
                         }
                       >
-                        <SelectTrigger className="mt-2 border-2 border-black shadow-neo-sm font-bold">
+                        <SelectTrigger className="mt-1.5 sm:mt-2 border-2 border-black shadow-neo-sm font-bold text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="border-2 border-black">
@@ -628,8 +632,8 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                       </Select>
                     </div>
                     <div>
-                      <Label className="font-bold">Quality</Label>
-                      <div className="flex items-center gap-3 mt-2">
+                      <Label className="font-bold text-xs sm:text-sm">Quality</Label>
+                      <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
                         <Slider
                           value={[settings.quality]}
                           onValueChange={([v]) =>
@@ -640,7 +644,7 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
                           step={5}
                           className="flex-1"
                         />
-                        <span className="text-sm font-bold w-12 text-right">
+                        <span className="text-xs sm:text-sm font-bold w-10 sm:w-12 text-right">
                           {settings.quality}%
                         </span>
                       </div>
@@ -654,13 +658,14 @@ export default function BatchProcessor({ open, onClose }: BatchProcessorProps) {
             <Button
               onClick={handleProcessAll}
               disabled={images.length === 0 || processing}
-              className="w-full bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-sm hover:translate-x-1 hover:translate-y-1 transition-all font-black text-lg py-6 uppercase"
+              className="w-full bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-sm hover:translate-x-1 hover:translate-y-1 transition-all font-black text-sm sm:text-base lg:text-lg py-4 sm:py-5 lg:py-6 uppercase"
             >
-              <Download className="h-5 w-5 mr-2" />
-              {processing ? "Processing..." : `Process ${images.length} Images`}
+              <Download className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
+              {processing ? "Processing..." : `Process ${images.length} ${images.length === 1 ? "Image" : "Images"}`}
             </Button>
           </div>
         </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

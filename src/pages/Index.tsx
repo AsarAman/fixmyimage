@@ -913,8 +913,9 @@ export default function Index() {
             <div>
               <h3 className="font-black uppercase mb-4">Legal</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="font-medium hover:underline">Privacy</a></li>
-                <li><a href="#" className="font-medium hover:underline">Terms</a></li>
+                <li><Link to="/privacy" className="font-medium hover:underline">Privacy</Link></li>
+                <li><Link to="/terms" className="font-medium hover:underline">Terms</Link></li>
+                <li><Link to="/refund" className="font-medium hover:underline">Refund Policy</Link></li>
               </ul>
             </div>
           </div>

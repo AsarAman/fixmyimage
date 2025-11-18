@@ -28,6 +28,7 @@ import ImageMasks, { type ImageMask } from "./_components/ImageMasks";
 import DrawingTools, { type DrawingStroke, type DrawingToolType } from "./_components/DrawingTools";
 import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
 import BackgroundRemoval from "./_components/BackgroundRemoval";
+import BackgroundChanger from "./_components/BackgroundChanger";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -767,6 +768,16 @@ function EditorInner() {
               {images.length >= 1 && (
                 <div className="md:col-span-2">
                   <BackgroundRemoval
+                    images={images}
+                    onImageUpdate={handleImageUpdate}
+                  />
+                </div>
+              )}
+
+              {/* Background Changer */}
+              {images.length >= 1 && (
+                <div className="md:col-span-2">
+                  <BackgroundChanger
                     images={images}
                     onImageUpdate={handleImageUpdate}
                   />

@@ -128,60 +128,63 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-full max-w-md mx-4"
+            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-2xl"
           >
             <Card className="border-4 border-black shadow-neo">
-              <CardHeader className="relative bg-neo-yellow border-b-4 border-black">
+              <CardHeader className="relative bg-neo-yellow border-b-4 border-black p-6 sm:p-8">
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={handleSkip}
-                  className="absolute top-2 right-2 h-8 w-8 border-2 border-black hover:bg-white hover:shadow-neo-sm transition-all"
+                  className="absolute top-4 right-4 h-10 w-10 sm:h-12 sm:w-12 border-2 border-black hover:bg-white hover:shadow-neo-sm transition-all"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-5 w-5 sm:h-6 sm:w-6" />
                 </Button>
-                <CardTitle className="text-xl font-black uppercase pr-10">
+                <CardTitle className="text-xl sm:text-2xl md:text-3xl font-black uppercase pr-12 sm:pr-16 leading-tight">
                   {step.title}
                 </CardTitle>
-                <CardDescription className="text-sm font-bold text-foreground/80">
+                <CardDescription className="text-base sm:text-lg font-bold text-foreground/80 mt-2">
                   Step {currentStep + 1} of {ONBOARDING_STEPS.length}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-6 space-y-6">
-                <p className="text-base leading-relaxed">{step.description}</p>
+              <CardContent className="p-6 sm:p-8 md:p-10 space-y-6 sm:space-y-8">
+                <p className="text-base sm:text-lg md:text-xl leading-relaxed text-foreground/90 min-h-[4rem] sm:min-h-[5rem]">
+                  {step.description}
+                </p>
 
                 {/* Progress dots */}
-                <div className="flex justify-center gap-2">
+                <div className="flex justify-center gap-2 sm:gap-3 py-4">
                   {ONBOARDING_STEPS.map((_, index) => (
                     <div
                       key={index}
-                      className={`h-2 rounded-full transition-all border-2 border-black ${
+                      className={`h-2.5 sm:h-3 rounded-full transition-all border-2 border-black ${
                         index === currentStep
-                          ? "w-8 bg-neo-pink"
+                          ? "w-10 sm:w-12 bg-neo-pink"
                           : index < currentStep
-                          ? "w-2 bg-black"
-                          : "w-2 bg-gray-300"
+                          ? "w-2.5 sm:w-3 bg-black"
+                          : "w-2.5 sm:w-3 bg-gray-300"
                       }`}
                     />
                   ))}
                 </div>
 
                 {/* Navigation buttons */}
-                <div className="flex justify-between gap-3">
+                <div className="flex justify-between gap-3 sm:gap-4 pt-2">
                   {!isFirstStep ? (
                     <Button
                       variant="outline"
                       onClick={handlePrevious}
-                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3 h-auto"
                     >
-                      <ChevronLeft className="h-4 w-4 mr-2" />
-                      Previous
+                      <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Previous</span>
+                      <span className="sm:hidden">Prev</span>
                     </Button>
                   ) : (
                     <Button
                       variant="outline"
                       onClick={handleSkip}
-                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3 h-auto"
                     >
                       Skip Tour
                     </Button>
@@ -189,14 +192,14 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
                   <Button
                     onClick={handleNext}
-                    className="ml-auto bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                    className="ml-auto bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3 h-auto"
                   >
                     {isLastStep ? (
                       "Get Started"
                     ) : (
                       <>
                         Next
-                        <ChevronRight className="h-4 w-4 ml-2" />
+                        <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5 ml-1 sm:ml-2" />
                       </>
                     )}
                   </Button>

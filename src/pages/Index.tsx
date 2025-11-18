@@ -333,17 +333,37 @@ export default function Index() {
           </div>
 
           {/* Loved by users */}
-          <div className="pt-12">
+          <div className="pt-6">
             <div className="inline-flex items-center gap-3 bg-gray-900 text-white px-6 py-3 rounded-full border-2 border-black shadow-neo">
               <div className="flex -space-x-2">
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-pink flex items-center justify-center font-bold text-sm">JD</div>
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-blue flex items-center justify-center font-bold text-sm">SK</div>
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-yellow flex items-center justify-center font-bold text-sm">AM</div>
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-green flex items-center justify-center font-bold text-sm">RJ</div>
-                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-purple flex items-center justify-center font-bold text-sm">LC</div>
+                <img 
+                  src="https://images.unsplash.com/photo-1520529277867-dbf8c5e0b340?w=80&h=80&fit=crop" 
+                  alt="User" 
+                  className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                />
+                <img 
+                  src="https://images.unsplash.com/photo-1636031479085-e7e34e7ad857?w=80&h=80&fit=crop" 
+                  alt="User" 
+                  className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                />
+                <img 
+                  src="https://images.unsplash.com/photo-1697551458746-b86ccf5049d4?w=80&h=80&fit=crop" 
+                  alt="User" 
+                  className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                />
+                <img 
+                  src="https://images.unsplash.com/photo-1679466061812-211a6b737175?w=80&h=80&fit=crop" 
+                  alt="User" 
+                  className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                />
+                <img 
+                  src="https://images.unsplash.com/photo-1492448497576-45b1efcdc02c?w=80&h=80&fit=crop" 
+                  alt="User" 
+                  className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                />
               </div>
               <p className="font-bold text-base">
-                Loved by <span className="text-neo-yellow">2,500+</span> users
+                Loved by <span className="text-neo-yellow">500+</span> users
               </p>
             </div>
           </div>
@@ -585,8 +605,12 @@ export default function Index() {
                 </li>
               </ul>
             </div>
-            <div className="order-1 md:order-2 aspect-square bg-gradient-to-br from-neo-pink/20 via-neo-blue/20 to-neo-yellow/20 border-4 border-black flex items-center justify-center shadow-neo">
-              <ImageIcon className="h-32 w-32 text-muted-foreground" />
+            <div className="order-1 md:order-2 aspect-square border-4 border-black shadow-neo overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1639244554194-3195d25163b5?w=800&h=800&fit=crop" 
+                alt="Photo collage showcase" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>

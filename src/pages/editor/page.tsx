@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo, FilePlus } from "lucide-react";
+import { ArrowLeft, Layers, FolderOpen, Save, Download, ShieldCheck, Share2, Undo, Redo, FilePlus, Grid3x3 } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import { useHistory } from "@/hooks/use-history";
 import ImageUpload, { type UploadedImage } from "./_components/ImageUpload";
@@ -34,6 +34,7 @@ import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
 import ShareDialog from "./_components/ShareDialog";
+import BatchProcessor from "./_components/BatchProcessor";
 import SubscriptionBanner from "./_components/SubscriptionBanner";
 import { toast } from "sonner";
 
@@ -278,6 +279,7 @@ function EditorInner() {
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [currentDrawingTool, setCurrentDrawingTool] = useState<DrawingToolType | null>(null);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [drawingToolSettings, setDrawingToolSettings] = useState({
@@ -649,6 +651,33 @@ function EditorInner() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setBatchDialogOpen(true)}
+                  className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                >
+                  <Grid3x3 className="h-4 w-4 mr-2" />
+                  BATCH
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Process multiple images</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setBatchDialogOpen(true)}
+                  className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+                >
+                  <Grid3x3 className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Process multiple images</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
                   size="sm"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
@@ -997,6 +1026,11 @@ function EditorInner() {
         stickerLayers={stickerLayers}
         drawingStrokes={drawingStrokes}
         projectName={currentProjectName || "image-fusion"}
+      />
+
+      <BatchProcessor
+        open={batchDialogOpen}
+        onClose={() => setBatchDialogOpen(false)}
       />
 
       {/* Onboarding */}

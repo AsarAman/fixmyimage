@@ -29,6 +29,7 @@ import DrawingTools, { type DrawingStroke, type DrawingToolType } from "./_compo
 import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
 import BackgroundRemoval from "./_components/BackgroundRemoval";
 import BackgroundChanger from "./_components/BackgroundChanger";
+import Onboarding from "./_components/Onboarding";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -651,7 +652,7 @@ function EditorInner() {
                   size="sm"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="hidden sm:flex bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
+                  className="hidden sm:flex bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold onboarding-export"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   EXPORT
@@ -665,7 +666,7 @@ function EditorInner() {
                   size="icon"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="sm:hidden h-7 w-7 bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+                  className="sm:hidden h-7 w-7 bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all onboarding-export"
                 >
                   <Download className="h-3.5 w-3.5" />
                 </Button>
@@ -716,7 +717,7 @@ function EditorInner() {
           <div className="lg:flex-1 lg:max-w-2xl space-y-6">
             <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
               {/* Image Upload */}
-              <div className="md:col-span-2">
+              <div className="md:col-span-2 onboarding-upload">
                 <ImageUpload
                   key={resetKey}
                   onImagesChange={setImages}
@@ -775,7 +776,7 @@ function EditorInner() {
 
               {/* Background Removal */}
               {images.length >= 1 && (
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 onboarding-remove-bg">
                   <BackgroundRemoval
                     images={images}
                     onImageUpdate={handleImageUpdate}
@@ -785,7 +786,7 @@ function EditorInner() {
 
               {/* Background Changer */}
               {images.length >= 1 && (
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 onboarding-change-bg">
                   <BackgroundChanger
                     images={images}
                     onImageUpdate={handleImageUpdate}
@@ -997,6 +998,9 @@ function EditorInner() {
         drawingStrokes={drawingStrokes}
         projectName={currentProjectName || "image-fusion"}
       />
+
+      {/* Onboarding */}
+      <Onboarding />
     </div>
   );
 }

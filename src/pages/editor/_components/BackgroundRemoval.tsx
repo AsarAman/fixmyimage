@@ -33,21 +33,12 @@ export default function BackgroundRemoval({
       
       // Show initial progress
       setProgress(10);
-      toast.info("Removing background...", { duration: 2000 });
-
-      // Create an image element to get the actual image
-      const img = new Image();
-      img.src = image.preview;
-      
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-      });
+      toast.info("Removing background... This may take 5-10 seconds.", { duration: 3000 });
 
       setProgress(20);
 
-      // Remove background using AI
-      const blob = await removeBackground(img, {
+      // Remove background using AI - pass the URL directly
+      const blob = await removeBackground(image.preview, {
         progress: (key: string, current: number, total: number) => {
           // Map progress to 20-90% range
           const percentage = Math.floor(20 + (current / total) * 70);

@@ -19,15 +19,15 @@ function AdminDashboardInner() {
 
   if (isAdmin === undefined) {
     return (
-      <div className="min-h-screen bg-background p-8">
+      <div className="min-h-screen bg-white p-8">
         <div className="max-w-7xl mx-auto space-y-6">
-          <Skeleton className="h-12 w-64" />
+          <Skeleton className="h-12 w-64 border-2 border-black" />
           <div className="grid gap-6 md:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-32" />
+              <Skeleton key={i} className="h-32 border-2 border-black" />
             ))}
           </div>
-          <Skeleton className="h-96" />
+          <Skeleton className="h-96 border-2 border-black" />
         </div>
       </div>
     );
@@ -38,19 +38,19 @@ function AdminDashboardInner() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b-4 border-black bg-white sticky top-0 z-50">
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-4">
-            <Button variant="ghost" size="icon" asChild>
+            <Button variant="ghost" size="icon" asChild className="border-2 border-black hover:shadow-neo-sm transition-all">
               <Link to="/">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 bg-neo-blue border-2 border-black px-3 py-2 shadow-neo-sm">
               <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-              <h1 className="text-sm sm:text-lg font-bold">Admin Dashboard</h1>
+              <h1 className="text-sm sm:text-lg font-black uppercase">Admin Dashboard</h1>
             </div>
           </div>
         </div>
@@ -58,9 +58,9 @@ function AdminDashboardInner() {
 
       {/* Main Content */}
       <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold mb-2">Platform Overview</h2>
-          <p className="text-sm sm:text-base text-muted-foreground">
+        <div className="border-4 border-black p-6 shadow-neo bg-neo-yellow/20">
+          <h2 className="text-2xl sm:text-3xl font-black mb-2 uppercase">Platform Overview</h2>
+          <p className="text-sm sm:text-base font-medium">
             Manage users, subscriptions, and monitor platform activity
           </p>
         </div>
@@ -68,26 +68,26 @@ function AdminDashboardInner() {
         <PlatformStats />
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:w-auto">
-            <TabsTrigger value="users" className="gap-2">
+          <TabsList className="grid w-full grid-cols-3 lg:w-auto border-2 border-black shadow-neo">
+            <TabsTrigger value="users" className="gap-2 font-bold data-[state=active]:bg-neo-pink data-[state=active]:text-white">
               <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Users</span>
+              <span className="hidden sm:inline">USERS</span>
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="gap-2">
+            <TabsTrigger value="testimonials" className="gap-2 font-bold data-[state=active]:bg-neo-blue data-[state=active]:text-white">
               <MessageSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">Testimonials</span>
+              <span className="hidden sm:inline">REVIEWS</span>
             </TabsTrigger>
-            <TabsTrigger value="contacts" className="gap-2">
+            <TabsTrigger value="contacts" className="gap-2 font-bold data-[state=active]:bg-neo-green data-[state=active]:text-white">
               <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Contacts</span>
+              <span className="hidden sm:inline">CONTACT</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="users">
-            <Card>
+            <Card className="border-2 border-black shadow-neo">
               <CardHeader>
-                <CardTitle className="text-lg sm:text-xl">User Management</CardTitle>
-                <CardDescription className="text-sm">
+                <CardTitle className="text-lg sm:text-xl font-black uppercase">User Management</CardTitle>
+                <CardDescription className="text-sm font-medium">
                   View and manage all users and their subscriptions
                 </CardDescription>
               </CardHeader>
@@ -98,10 +98,10 @@ function AdminDashboardInner() {
           </TabsContent>
 
           <TabsContent value="testimonials">
-            <Card>
+            <Card className="border-2 border-black shadow-neo">
               <CardHeader>
-                <CardTitle className="text-lg sm:text-xl">Testimonials Management</CardTitle>
-                <CardDescription className="text-sm">
+                <CardTitle className="text-lg sm:text-xl font-black uppercase">Testimonials Management</CardTitle>
+                <CardDescription className="text-sm font-medium">
                   Review and approve user testimonials
                 </CardDescription>
               </CardHeader>
@@ -112,10 +112,10 @@ function AdminDashboardInner() {
           </TabsContent>
 
           <TabsContent value="contacts">
-            <Card>
+            <Card className="border-2 border-black shadow-neo">
               <CardHeader>
-                <CardTitle className="text-lg sm:text-xl">Contact Submissions</CardTitle>
-                <CardDescription className="text-sm">
+                <CardTitle className="text-lg sm:text-xl font-black uppercase">Contact Submissions</CardTitle>
+                <CardDescription className="text-sm font-medium">
                   View and respond to user inquiries
                 </CardDescription>
               </CardHeader>
@@ -134,23 +134,23 @@ export default function AdminDashboard() {
   return (
     <>
       <Unauthenticated>
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <Card className="max-w-md w-full">
+        <div className="min-h-screen flex items-center justify-center bg-white">
+          <Card className="max-w-md w-full border-4 border-black shadow-neo">
             <CardHeader>
-              <CardTitle>Admin Access Required</CardTitle>
-              <CardDescription>
+              <CardTitle className="font-black uppercase">Admin Access Required</CardTitle>
+              <CardDescription className="font-medium">
                 Please sign in to access the admin dashboard
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SignInButton />
+              <SignInButton className="bg-neo-blue text-white border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all font-bold" />
             </CardContent>
           </Card>
         </div>
       </Unauthenticated>
       <AuthLoading>
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <Skeleton className="h-96 w-full max-w-4xl" />
+        <div className="min-h-screen flex items-center justify-center bg-white">
+          <Skeleton className="h-96 w-full max-w-4xl border-4 border-black" />
         </div>
       </AuthLoading>
       <Authenticated>

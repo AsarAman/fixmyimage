@@ -60,15 +60,15 @@ function AdminLink() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" asChild className="hidden sm:flex">
+      <Button variant="ghost" size="sm" asChild className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold">
         <Link to="/admin">
           <ShieldCheck className="h-4 w-4 mr-2" />
-          Admin
+          ADMIN
         </Link>
       </Button>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="ghost" size="icon" asChild className="sm:hidden h-7 w-7">
+          <Button variant="ghost" size="icon" asChild className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
             <Link to="/admin">
               <ShieldCheck className="h-3.5 w-3.5" />
             </Link>
@@ -475,14 +475,14 @@ function EditorInner() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b-4 border-black bg-white sticky top-0 z-50">
         <div className="container mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-1 sm:gap-2">
           <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" asChild className="shrink-0 h-8 w-8 sm:h-9 sm:w-9">
+                <Button variant="ghost" size="icon" asChild className="shrink-0 h-8 w-8 sm:h-9 sm:w-9 border-2 border-black hover:shadow-neo-sm transition-all">
                   <Link to="/">
                     <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Link>
@@ -490,14 +490,14 @@ function EditorInner() {
               </TooltipTrigger>
               <TooltipContent>Back to Home</TooltipContent>
             </Tooltip>
-            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0 bg-neo-yellow border-2 border-black px-2 py-1 shadow-neo-sm">
               <Layers className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-              <h1 className="text-xs sm:text-sm md:text-lg font-bold truncate">
-                <span className="hidden xs:inline">Image Fusion Studio</span>
-                <span className="xs:hidden">Editor</span>
+              <h1 className="text-xs sm:text-sm md:text-lg font-black truncate uppercase">
+                <span className="hidden xs:inline">FixMyImage</span>
+                <span className="xs:hidden">EDITOR</span>
               </h1>
               {currentProjectName && (
-                <span className="text-xs sm:text-sm text-muted-foreground truncate hidden md:inline">
+                <span className="text-xs sm:text-sm font-bold truncate hidden md:inline">
                   • {currentProjectName}
                 </span>
               )}
@@ -507,7 +507,7 @@ function EditorInner() {
             <AdminLink />
             
             {/* Undo/Redo buttons */}
-            <div className="flex items-center gap-0.5 sm:gap-1 border-r pr-0.5 sm:pr-2 mr-0.5 sm:mr-2">
+            <div className="flex items-center gap-0.5 sm:gap-1 border-r-2 border-black pr-0.5 sm:pr-2 mr-0.5 sm:mr-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -515,7 +515,7 @@ function EditorInner() {
                     size="icon"
                     onClick={undo}
                     disabled={!canUndo}
-                    className="h-7 w-7 sm:h-8 sm:w-8"
+                    className="h-7 w-7 sm:h-8 sm:w-8 border-2 border-black hover:shadow-neo-sm transition-all"
                   >
                     <Undo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
@@ -529,7 +529,7 @@ function EditorInner() {
                     size="icon"
                     onClick={redo}
                     disabled={!canRedo}
-                    className="h-7 w-7 sm:h-8 sm:w-8"
+                    className="h-7 w-7 sm:h-8 sm:w-8 border-2 border-black hover:shadow-neo-sm transition-all"
                   >
                     <Redo className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
@@ -544,10 +544,10 @@ function EditorInner() {
                   variant="outline"
                   size="sm"
                   onClick={handleNewProject}
-                  className="hidden sm:flex"
+                  className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
                 >
                   <FilePlus className="h-4 w-4 mr-2" />
-                  New
+                  NEW
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Create new project</TooltipContent>
@@ -558,7 +558,7 @@ function EditorInner() {
                   variant="outline"
                   size="icon"
                   onClick={handleNewProject}
-                  className="sm:hidden h-7 w-7"
+                  className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <FilePlus className="h-3.5 w-3.5" />
                 </Button>
@@ -571,10 +571,10 @@ function EditorInner() {
                   variant="outline"
                   size="sm"
                   onClick={() => setProjectsDialogOpen(true)}
-                  className="hidden sm:flex"
+                  className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
                 >
                   <FolderOpen className="h-4 w-4 mr-2" />
-                  Projects
+                  OPEN
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Open existing project</TooltipContent>
@@ -585,7 +585,7 @@ function EditorInner() {
                   variant="outline"
                   size="icon"
                   onClick={() => setProjectsDialogOpen(true)}
-                  className="sm:hidden h-7 w-7"
+                  className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <FolderOpen className="h-3.5 w-3.5" />
                 </Button>
@@ -598,10 +598,10 @@ function EditorInner() {
                   variant="outline"
                   size="sm"
                   onClick={() => setSaveDialogOpen(true)}
-                  className="hidden sm:flex"
+                  className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
                 >
                   <Save className="h-4 w-4 mr-2" />
-                  Save
+                  SAVE
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Save current project</TooltipContent>
@@ -612,7 +612,7 @@ function EditorInner() {
                   variant="outline"
                   size="icon"
                   onClick={() => setSaveDialogOpen(true)}
-                  className="sm:hidden h-7 w-7"
+                  className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <Save className="h-3.5 w-3.5" />
                 </Button>
@@ -622,14 +622,13 @@ function EditorInner() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  variant="default"
                   size="sm"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="hidden sm:flex"
+                  className="hidden sm:flex bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
                 >
                   <Download className="h-4 w-4 mr-2" />
-                  Export
+                  EXPORT
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Export as image or video</TooltipContent>
@@ -637,11 +636,10 @@ function EditorInner() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  variant="default"
                   size="icon"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="sm:hidden h-7 w-7"
+                  className="sm:hidden h-7 w-7 bg-neo-pink text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <Download className="h-3.5 w-3.5" />
                 </Button>
@@ -655,10 +653,10 @@ function EditorInner() {
                   size="sm"
                   onClick={() => setShareDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="hidden sm:flex"
+                  className="hidden sm:flex border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold"
                 >
                   <Share2 className="h-4 w-4 mr-2" />
-                  Share
+                  SHARE
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Share to social media</TooltipContent>
@@ -670,7 +668,7 @@ function EditorInner() {
                   size="icon"
                   onClick={() => setShareDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="sm:hidden h-7 w-7"
+                  className="sm:hidden h-7 w-7 border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                 </Button>
@@ -682,7 +680,7 @@ function EditorInner() {
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 bg-white">
         {/* Subscription Banner */}
         <SubscriptionBanner />
 
@@ -847,7 +845,7 @@ function EditorInner() {
                   size="lg"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all font-black uppercase"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Export Image
@@ -886,7 +884,7 @@ function EditorInner() {
                   size="lg"
                   onClick={() => setExportDialogOpen(true)}
                   disabled={images.length === 0}
-                  className="w-full"
+                  className="w-full bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all font-black uppercase"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Export Image
@@ -961,19 +959,19 @@ export default function EditorPage() {
   return (
     <>
       <Unauthenticated>
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <div className="text-center space-y-6 max-w-md">
-            <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-              <Layers className="h-8 w-8 text-primary" />
+        <div className="min-h-screen flex items-center justify-center bg-white">
+          <div className="text-center space-y-6 max-w-md border-4 border-black p-8 shadow-neo">
+            <div className="h-16 w-16 bg-neo-yellow border-2 border-black flex items-center justify-center mx-auto transform -rotate-6">
+              <Layers className="h-8 w-8" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold">Sign in to continue</h2>
-              <p className="text-muted-foreground mt-2">
-                You need to be signed in to use the Image Fusion Studio editor
+              <h2 className="text-2xl font-black uppercase">Sign in to continue</h2>
+              <p className="mt-2 font-medium">
+                You need to be signed in to use the FixMyImage editor
               </p>
             </div>
-            <SignInButton size="lg" />
-            <Button variant="ghost" asChild>
+            <SignInButton size="lg" className="bg-neo-pink text-white border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all font-bold" />
+            <Button variant="ghost" asChild className="border-2 border-black hover:shadow-neo-sm transition-all">
               <Link to="/">Back to Home</Link>
             </Button>
           </div>

@@ -110,7 +110,7 @@ function TestimonialForm() {
       <CardHeader>
         <CardTitle className="font-black uppercase">Share Your Experience</CardTitle>
         <CardDescription className="font-medium">
-          Tell us about your experience with Image Fusion Studio
+          Tell us about your experience with FixMyImage
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -124,7 +124,7 @@ function TestimonialForm() {
             <Label htmlFor="testimonial" className="font-bold">Your Testimonial</Label>
             <Textarea
               id="testimonial"
-              placeholder="Share your thoughts about Image Fusion Studio..."
+              placeholder="Share your thoughts about FixMyImage..."
               value={testimonial}
               onChange={(e) => setTestimonial(e.target.value)}
               rows={5}
@@ -256,7 +256,7 @@ export default function TestimonialsPage() {
           
           <Link to="/" className="flex items-center gap-2 bg-neo-yellow border-2 border-black px-3 py-2 shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
             <Layers className="h-5 w-5" />
-            <span className="font-black text-sm uppercase tracking-tighter">HOME</span>
+            <span className="font-black text-sm uppercase tracking-tighter">FixMyImage</span>
           </Link>
         </div>
       </header>

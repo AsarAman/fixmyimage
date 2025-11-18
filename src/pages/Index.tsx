@@ -245,7 +245,7 @@ export default function Index() {
         <div className="max-w-screen-xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 bg-neo-yellow border-2 border-black px-3 py-2 shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
             <Layers className="h-6 w-6" />
-            <span className="font-black text-lg uppercase tracking-tighter">FUSION STUDIO</span>
+            <span className="font-black text-lg uppercase tracking-tighter">FixMyImage</span>
           </Link>
           
           <nav className="hidden md:flex items-center gap-3">
@@ -324,11 +324,28 @@ export default function Index() {
             </Unauthenticated>
             <Button 
               size="lg" 
-              className="bg-white text-foreground border-4 border-black shadow-neo hover:bg-neo-blue hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6 group"
+              variant="outline"
+              className="border-4 border-black shadow-neo hover:bg-neo-blue hover:border-black hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
             >
-              <Play className="mr-2 h-5 w-5 group-hover:text-white transition-colors" />
-              <span className="group-hover:text-white transition-colors">WATCH DEMO</span>
+              <Play className="mr-2 h-5 w-5" />
+              WATCH DEMO
             </Button>
+          </div>
+
+          {/* Loved by users */}
+          <div className="pt-12">
+            <div className="inline-flex items-center gap-3 bg-gray-900 text-white px-6 py-3 rounded-full border-2 border-black shadow-neo">
+              <div className="flex -space-x-2">
+                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-pink flex items-center justify-center font-bold text-sm">JD</div>
+                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-blue flex items-center justify-center font-bold text-sm">SK</div>
+                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-yellow flex items-center justify-center font-bold text-sm">AM</div>
+                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-green flex items-center justify-center font-bold text-sm">RJ</div>
+                <div className="w-10 h-10 rounded-full border-2 border-white bg-neo-purple flex items-center justify-center font-bold text-sm">LC</div>
+              </div>
+              <p className="font-bold text-base">
+                Loved by <span className="text-neo-yellow">2,500+</span> users
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -341,11 +358,11 @@ export default function Index() {
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
-              <p className="text-4xl font-black">10K+</p>
+              <p className="text-4xl font-black">500+</p>
               <p className="text-sm font-bold uppercase mt-1">Active Users</p>
             </div>
             <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
-              <p className="text-4xl font-black">50K+</p>
+              <p className="text-4xl font-black">1000+</p>
               <p className="text-sm font-bold uppercase mt-1">Projects</p>
             </div>
             <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
@@ -637,7 +654,7 @@ export default function Index() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-3">
-                  {["5 exports/month", "Basic features", "Up to 4 images", "Standard quality"].map((item, idx) => (
+                  {["10 exports/month", "Basic features", "Up to 4 images", "Standard quality"].map((item, idx) => (
                     <li key={idx} className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4" />
                       <span className="text-sm font-medium">{item}</span>
@@ -663,7 +680,7 @@ export default function Index() {
                 <CardTitle className="font-black uppercase">Pro</CardTitle>
                 <CardDescription>For serious creators</CardDescription>
                 <div className="mt-4">
-                  <span className="text-5xl font-black">$19</span>
+                  <span className="text-5xl font-black">$9</span>
                   <span className="font-bold">/month</span>
                 </div>
               </CardHeader>
@@ -686,16 +703,19 @@ export default function Index() {
 
             <Card className="border-2 border-black shadow-neo">
               <CardHeader>
-                <CardTitle className="font-black uppercase">Business</CardTitle>
-                <CardDescription>For teams & agencies</CardDescription>
+                <div className="bg-neo-yellow border-2 border-black px-3 py-1 w-fit mb-2 transform rotate-2">
+                  <span className="font-black text-sm uppercase">Best Value</span>
+                </div>
+                <CardTitle className="font-black uppercase">Lifetime</CardTitle>
+                <CardDescription>Pay once, use forever</CardDescription>
                 <div className="mt-4">
-                  <span className="text-5xl font-black">$49</span>
-                  <span className="font-bold">/month</span>
+                  <span className="text-5xl font-black">$120</span>
+                  <span className="font-bold text-sm ml-1">one-time</span>
                 </div>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-3">
-                  {["Everything in Pro", "5 team members", "Brand customization", "API access", "Dedicated support"].map((item, idx) => (
+                  {["Everything in Pro", "Lifetime access", "All future updates", "Brand customization", "Dedicated support"].map((item, idx) => (
                     <li key={idx} className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4" />
                       <span className="text-sm font-medium">{item}</span>
@@ -704,8 +724,8 @@ export default function Index() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold" variant="outline">
-                  CONTACT SALES
+                <Button className="w-full bg-neo-yellow border-2 border-black shadow-neo hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold">
+                  GET LIFETIME DEAL
                 </Button>
               </CardFooter>
             </Card>
@@ -814,7 +834,7 @@ export default function Index() {
                 </CardHeader>
                 <CardContent>
                   <p className="font-medium">
-                    We value your input and use it to improve Image Fusion Studio
+                    We value your input and use it to improve FixMyImage
                   </p>
                 </CardContent>
               </Card>
@@ -835,7 +855,7 @@ export default function Index() {
           <p className="text-xl font-medium">
             Join thousands creating stunning image compositions today
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex justify-center">
             <Authenticated>
               <Button 
                 size="lg" 
@@ -854,14 +874,6 @@ export default function Index() {
                 className="bg-neo-yellow text-black border-4 border-white shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg"
               />
             </Unauthenticated>
-            <Button 
-              size="lg" 
-              variant="secondary"
-              className="border-4 border-white shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg"
-            >
-              <Mail className="mr-2 h-5 w-5" />
-              CONTACT US
-            </Button>
           </div>
           <p className="text-sm opacity-75 font-medium">No credit card required • Free forever plan</p>
         </div>
@@ -874,10 +886,10 @@ export default function Index() {
             <div>
               <div className="flex items-center gap-2 mb-4 bg-neo-yellow border-2 border-black px-3 py-2 w-fit">
                 <Layers className="h-5 w-5" />
-                <span className="font-black uppercase">FUSION</span>
+                <span className="font-black uppercase">FixMyImage</span>
               </div>
               <p className="text-sm font-medium">
-                Professional image merging made easy
+                Professional image editing made easy
               </p>
             </div>
 
@@ -909,7 +921,7 @@ export default function Index() {
 
           <div className="border-t-2 border-black pt-8 text-center">
             <p className="text-sm font-medium">
-              &copy; {new Date().getFullYear()} Image Fusion Studio. All rights reserved.
+              &copy; {new Date().getFullYear()} FixMyImage. All rights reserved.
             </p>
           </div>
         </div>

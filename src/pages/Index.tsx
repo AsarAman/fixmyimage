@@ -3,14 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Authenticated, Unauthenticated } from "convex/react";
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { SignInButton } from "@/components/ui/signin";
 import { 
   Layers, Sparkles, Download, Zap, ShieldCheck, Clock, FolderOpen, 
   ArrowRight, Image as ImageIcon, Palette, Wand2, Users, Briefcase,
-  Globe, TrendingUp, CheckCircle2, Play, Star, Mail
+  Globe, TrendingUp, CheckCircle2, Play, Star, Mail, Send, MessageSquare
 } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import {
@@ -19,6 +22,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ConvexError } from "convex/values";
 
 function AdminLink() {
   const isAdmin = useQuery(api.admin.isCurrentUserAdmin);
@@ -36,6 +42,131 @@ function AdminLink() {
         Admin
       </Link>
     </Button>
+  );
+}
+
+function ContactForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const submitContact = useMutation(api.contact.submit);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await submitContact({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+
+      toast.success("Message sent successfully! We'll get back to you soon.");
+      
+      // Reset form
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+    } catch (error) {
+      if (error instanceof ConvexError) {
+        const { message } = error.data as { code: string; message: string };
+        toast.error(message);
+      } else {
+        toast.error("Failed to send message");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Card className="border-2 border-black shadow-neo">
+      <CardHeader>
+        <CardTitle className="font-black uppercase">Send a Message</CardTitle>
+        <CardDescription className="font-medium">
+          Fill out the form below and we'll get back to you
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name" className="font-bold">Name</Label>
+            <Input
+              id="name"
+              placeholder="John Smith"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="border-2 border-black"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email" className="font-bold">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="john@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="border-2 border-black"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="subject" className="font-bold">Subject</Label>
+            <Input
+              id="subject"
+              placeholder="What is this regarding?"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              required
+              className="border-2 border-black"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="message" className="font-bold">Message</Label>
+            <Textarea
+              id="message"
+              placeholder="Tell us more..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows={5}
+              required
+              className="border-2 border-black"
+            />
+          </div>
+
+          <Button 
+            type="submit" 
+            disabled={isSubmitting} 
+            className="w-full bg-black text-white border-2 border-black shadow-neo hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-bold"
+          >
+            {isSubmitting ? (
+              "SENDING..."
+            ) : (
+              <>
+                <Send className="h-4 w-4 mr-2" />
+                SEND MESSAGE
+              </>
+            )}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -122,7 +253,7 @@ export default function Index() {
             <a href="#how-it-works" className="font-bold text-sm hover:text-primary">HOW IT WORKS</a>
             <a href="#pricing" className="font-bold text-sm hover:text-primary">PRICING</a>
             <Link to="/testimonials" className="font-bold text-sm hover:text-primary">REVIEWS</Link>
-            <Link to="/contact" className="font-bold text-sm hover:text-primary">CONTACT</Link>
+            <a href="#contact" className="font-bold text-sm hover:text-primary">CONTACT</a>
           </nav>
           
           <div className="flex items-center gap-3">
@@ -193,7 +324,7 @@ export default function Index() {
             </Unauthenticated>
             <Button 
               size="lg" 
-              className="bg-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
+              className="bg-white text-black border-4 border-black shadow-neo hover:bg-neo-blue hover:text-white hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
             >
               <Play className="mr-2 h-5 w-5" />
               WATCH DEMO
@@ -597,6 +728,56 @@ export default function Index() {
         </div>
       </section>
 
+      {/* Contact Section */}
+      <section id="contact" className="py-20 bg-neo-yellow/20">
+        <div className="max-w-screen-xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              GET IN TOUCH
+            </h2>
+            <p className="text-lg font-semibold bg-neo-pink border-2 border-black px-4 py-1 inline-block transform -rotate-1">
+              We'd love to hear from you
+            </p>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+            {/* Contact Info */}
+            <div className="space-y-6">
+              <Card className="border-2 border-black shadow-neo">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-black uppercase">
+                    <Mail className="h-5 w-5" />
+                    Email Support
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="font-medium">
+                    Our team typically responds within 24 hours
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-2 border-black shadow-neo">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-black uppercase">
+                    <MessageSquare className="h-5 w-5" />
+                    Feedback Welcome
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="font-medium">
+                    We value your input and use it to improve Image Fusion Studio
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Contact Form */}
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="py-20 bg-black text-white">
         <div className="max-w-4xl mx-auto px-4 text-center space-y-8">
@@ -665,7 +846,7 @@ export default function Index() {
               <h3 className="font-black uppercase mb-4">Company</h3>
               <ul className="space-y-2 text-sm">
                 <li><a href="#" className="font-medium hover:underline">About</a></li>
-                <li><Link to="/contact" className="font-medium hover:underline">Contact</Link></li>
+                <li><a href="#contact" className="font-medium hover:underline">Contact</a></li>
               </ul>
             </div>
 

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { SignInButton } from "@/components/ui/signin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { Star, Quote, ArrowLeft } from "lucide-react";
+import { Star, Quote, ArrowLeft, Layers } from "lucide-react";
 import { ConvexError } from "convex/values";
 
 function StarRating({ rating, onRatingChange, readonly = false }: { rating: number; onRatingChange?: (rating: number) => void; readonly?: boolean }) {
@@ -78,10 +78,10 @@ function TestimonialForm() {
 
   if (existingTestimonial) {
     return (
-      <Card>
+      <Card className="border-2 border-black shadow-neo">
         <CardHeader>
-          <CardTitle>Your Testimonial</CardTitle>
-          <CardDescription>
+          <CardTitle className="font-black uppercase">Your Testimonial</CardTitle>
+          <CardDescription className="font-medium">
             {existingTestimonial.approved 
               ? "Thank you! Your testimonial has been published."
               : "Your testimonial is pending review by our team."}
@@ -90,12 +90,12 @@ function TestimonialForm() {
         <CardContent>
           <div className="space-y-4">
             <div>
-              <Label>Your Rating</Label>
+              <Label className="font-bold">Your Rating</Label>
               <StarRating rating={existingTestimonial.rating} readonly />
             </div>
             <div>
-              <Label>Your Testimonial</Label>
-              <p className="text-sm text-muted-foreground mt-2">
+              <Label className="font-bold">Your Testimonial</Label>
+              <p className="text-sm font-medium mt-2">
                 {existingTestimonial.testimonial}
               </p>
             </div>
@@ -106,22 +106,22 @@ function TestimonialForm() {
   }
 
   return (
-    <Card>
+    <Card className="border-2 border-black shadow-neo">
       <CardHeader>
-        <CardTitle>Share Your Experience</CardTitle>
-        <CardDescription>
+        <CardTitle className="font-black uppercase">Share Your Experience</CardTitle>
+        <CardDescription className="font-medium">
           Tell us about your experience with Image Fusion Studio
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label>Your Rating</Label>
+            <Label className="font-bold">Your Rating</Label>
             <StarRating rating={rating} onRatingChange={setRating} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="testimonial">Your Testimonial</Label>
+            <Label htmlFor="testimonial" className="font-bold">Your Testimonial</Label>
             <Textarea
               id="testimonial"
               placeholder="Share your thoughts about Image Fusion Studio..."
@@ -129,14 +129,19 @@ function TestimonialForm() {
               onChange={(e) => setTestimonial(e.target.value)}
               rows={5}
               required
+              className="border-2 border-black"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Minimum 20 characters
             </p>
           </div>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full">
-            {isSubmitting ? "Submitting..." : "Submit Testimonial"}
+          <Button 
+            type="submit" 
+            disabled={isSubmitting} 
+            className="w-full bg-black text-white border-2 border-black shadow-neo hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-bold"
+          >
+            {isSubmitting ? "SUBMITTING..." : "SUBMIT TESTIMONIAL"}
           </Button>
         </form>
       </CardContent>
@@ -154,22 +159,22 @@ function TestimonialCard({ testimonial }: { testimonial: { userName: string; use
     .slice(0, 2);
 
   return (
-    <Card className="h-full">
+    <Card className="h-full border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
       <CardContent className="pt-6">
         <div className="flex items-start gap-4">
-          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <span className="text-lg font-semibold text-primary">
+          <div className="h-12 w-12 rounded-full bg-neo-yellow border-2 border-black flex items-center justify-center flex-shrink-0">
+            <span className="text-lg font-black">
               {avatarText}
             </span>
           </div>
           <div className="flex-1 space-y-3">
             <div>
-              <h3 className="font-semibold">{testimonial.userName}</h3>
+              <h3 className="font-black">{testimonial.userName}</h3>
               <StarRating rating={testimonial.rating} readonly />
             </div>
             <div className="relative">
               <Quote className="absolute -left-2 -top-2 h-8 w-8 text-primary/20" />
-              <p className="text-muted-foreground pl-6">
+              <p className="font-medium pl-6">
                 {testimonial.testimonial}
               </p>
             </div>
@@ -190,31 +195,31 @@ function TestimonialsContent() {
       </Authenticated>
 
       <Unauthenticated>
-        <Card>
+        <Card className="border-2 border-black shadow-neo">
           <CardHeader>
-            <CardTitle>Share Your Experience</CardTitle>
-            <CardDescription>
+            <CardTitle className="font-black uppercase">Share Your Experience</CardTitle>
+            <CardDescription className="font-medium">
               Sign in to leave a testimonial
             </CardDescription>
           </CardHeader>
           <CardContent className="flex justify-center">
-            <SignInButton />
+            <SignInButton className="bg-black text-white border-2 border-black shadow-neo hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-bold" />
           </CardContent>
         </Card>
       </Unauthenticated>
 
       <div>
-        <h2 className="text-2xl font-bold mb-6">What Our Users Say</h2>
+        <h2 className="text-3xl font-black uppercase tracking-tighter mb-6">What Our Users Say</h2>
         {!testimonials ? (
           <div className="grid gap-6 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-48" />
+              <Skeleton key={i} className="h-48 border-2 border-black" />
             ))}
           </div>
         ) : testimonials.length === 0 ? (
-          <Card>
+          <Card className="border-2 border-black shadow-neo">
             <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground">
+              <p className="font-medium">
                 No testimonials yet. Be the first to share your experience!
               </p>
             </CardContent>
@@ -233,25 +238,46 @@ function TestimonialsContent() {
 
 export default function TestimonialsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="max-w-screen-xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold">Testimonials</h1>
+    <div className="min-h-screen bg-white">
+      <header className="sticky top-0 z-50 bg-white border-b-4 border-black">
+        <div className="max-w-screen-xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button 
+              size="icon" 
+              className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+              asChild
+            >
+              <Link to="/">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <h1 className="text-2xl font-black uppercase tracking-tighter">Testimonials</h1>
+          </div>
+          
+          <Link to="/" className="flex items-center gap-2 bg-neo-yellow border-2 border-black px-3 py-2 shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
+            <Layers className="h-5 w-5" />
+            <span className="font-black text-sm uppercase tracking-tighter">HOME</span>
+          </Link>
         </div>
       </header>
 
-      <main className="max-w-screen-xl mx-auto px-4 py-8">
+      <main className="max-w-screen-xl mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <div className="inline-block bg-neo-pink border-2 border-black px-4 py-1 transform -rotate-1 mb-4">
+            <span className="font-bold text-sm uppercase tracking-wider">Customer Reviews</span>
+          </div>
+          <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+            HEAR FROM OUR USERS
+          </h2>
+          <p className="text-lg font-semibold">Real feedback from real creators</p>
+        </div>
+
         <AuthLoading>
           <div className="space-y-8">
-            <Skeleton className="h-64" />
+            <Skeleton className="h-64 border-2 border-black" />
             <div className="grid gap-6 md:grid-cols-2">
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-48" />
+                <Skeleton key={i} className="h-48 border-2 border-black" />
               ))}
             </div>
           </div>

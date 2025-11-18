@@ -27,6 +27,7 @@ import CropTool, { type CropData } from "./_components/CropTool";
 import ImageMasks, { type ImageMask } from "./_components/ImageMasks";
 import DrawingTools, { type DrawingStroke, type DrawingToolType } from "./_components/DrawingTools";
 import AnimationSettingsComponent, { type AnimationSettings } from "./_components/AnimationSettings";
+import BackgroundRemoval from "./_components/BackgroundRemoval";
 import ProjectsDialog from "./_components/ProjectsDialog";
 import SaveProjectDialog from "./_components/SaveProjectDialog";
 import ExportDialog from "./_components/ExportDialog";
@@ -474,6 +475,21 @@ function EditorInner() {
     toast.success(`Applied template: ${template.name}`);
   };
 
+  const handleImageUpdate = useCallback(
+    (index: number, newPreview: string) => {
+      const updatedImages = [...images];
+      if (updatedImages[index]) {
+        // Create a new File object for the updated image
+        updatedImages[index] = {
+          ...updatedImages[index],
+          preview: newPreview,
+        };
+        setImages(updatedImages);
+      }
+    },
+    [images, setImages]
+  );
+
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -745,6 +761,16 @@ function EditorInner() {
                   images={images}
                   onChange={setCrops}
                 />
+              )}
+
+              {/* Background Removal */}
+              {images.length >= 1 && (
+                <div className="md:col-span-2">
+                  <BackgroundRemoval
+                    images={images}
+                    onImageUpdate={handleImageUpdate}
+                  />
+                </div>
               )}
 
               {/* Image Masks */}

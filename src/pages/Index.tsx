@@ -285,7 +285,7 @@ export default function Index() {
             <span className="font-bold text-sm tracking-widest uppercase">✨ Professional Image Editing</span>
           </div>
           
-          <h1 className="font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-none tracking-tighter uppercase">
+          <h1 className="font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-none uppercase" style={{ letterSpacing: '0.05em' }}>
             Transform Images
             <br />
             <span className="inline-block bg-neo-pink border-4 border-black px-4 py-2 mt-4 transform rotate-1">
@@ -324,10 +324,10 @@ export default function Index() {
             </Unauthenticated>
             <Button 
               size="lg" 
-              className="bg-white text-black border-4 border-black shadow-neo hover:bg-neo-blue hover:text-white hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
+              className="bg-white text-foreground border-4 border-black shadow-neo hover:bg-neo-blue hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6 group"
             >
-              <Play className="mr-2 h-5 w-5" />
-              WATCH DEMO
+              <Play className="mr-2 h-5 w-5 group-hover:text-white transition-colors" />
+              <span className="group-hover:text-white transition-colors">WATCH DEMO</span>
             </Button>
           </div>
         </div>
@@ -376,7 +376,7 @@ export default function Index() {
             </p>
           </div>
           
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:rotate-1">
               <CardHeader>
                 <div className="h-14 w-14 bg-neo-pink border-2 border-black flex items-center justify-center mb-4 transform -rotate-6">
@@ -421,6 +421,54 @@ export default function Index() {
                 <CardTitle className="font-black uppercase">Export & Share</CardTitle>
                 <CardDescription className="font-medium">
                   HD quality PNG/JPEG exports, animated GIFs & social sharing
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:rotate-1">
+              <CardHeader>
+                <div className="h-14 w-14 bg-neo-purple border-2 border-black flex items-center justify-center mb-4 transform -rotate-6">
+                  <Sparkles className="h-7 w-7" />
+                </div>
+                <CardTitle className="font-black uppercase">Image Masks</CardTitle>
+                <CardDescription className="font-medium">
+                  Apply shape masks (circle, heart, star) & gradient masks with effects
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:-rotate-1">
+              <CardHeader>
+                <div className="h-14 w-14 bg-neo-pink border-2 border-black flex items-center justify-center mb-4 transform rotate-6">
+                  <ImageIcon className="h-7 w-7" />
+                </div>
+                <CardTitle className="font-black uppercase">Crop & Transform</CardTitle>
+                <CardDescription className="font-medium">
+                  Crop images with preset ratios, rotate, flip & reorder layers
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:rotate-1">
+              <CardHeader>
+                <div className="h-14 w-14 bg-neo-blue border-2 border-black flex items-center justify-center mb-4 transform -rotate-6">
+                  <Zap className="h-7 w-7" />
+                </div>
+                <CardTitle className="font-black uppercase">Undo/Redo</CardTitle>
+                <CardDescription className="font-medium">
+                  Full history management with keyboard shortcuts - never lose work
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:-rotate-1">
+              <CardHeader>
+                <div className="h-14 w-14 bg-neo-green border-2 border-black flex items-center justify-center mb-4 transform rotate-6">
+                  <FolderOpen className="h-7 w-7" />
+                </div>
+                <CardTitle className="font-black uppercase">Save Projects</CardTitle>
+                <CardDescription className="font-medium">
+                  Save & load your projects - continue editing anytime, anywhere
                 </CardDescription>
               </CardHeader>
             </Card>

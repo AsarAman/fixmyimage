@@ -10,8 +10,7 @@ import { SignInButton } from "@/components/ui/signin";
 import { 
   Layers, Sparkles, Download, Zap, ShieldCheck, Clock, FolderOpen, 
   ArrowRight, Image as ImageIcon, Palette, Wand2, Users, Briefcase,
-  Globe, TrendingUp, CheckCircle2, Play, Star, ChevronDown, MessageSquare,
-  Mail, Facebook, Twitter, Instagram, Linkedin, Upload, Settings, Share2
+  Globe, TrendingUp, CheckCircle2, Play, Star, Mail
 } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import {
@@ -27,7 +26,11 @@ function AdminLink() {
   if (!isAdmin) return null;
 
   return (
-    <Button size="sm" variant="ghost" asChild>
+    <Button 
+      size="sm" 
+      className="border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all"
+      asChild
+    >
       <Link to="/admin">
         <ShieldCheck className="h-4 w-4 mr-2" />
         Admin
@@ -44,7 +47,7 @@ function RecentProjects() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-64" />
+          <Skeleton key={i} className="h-64 border-2 border-black" />
         ))}
       </div>
     );
@@ -55,20 +58,22 @@ function RecentProjects() {
   }
 
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-20 bg-white">
       <div className="max-w-screen-xl mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4">Your Recent Projects</h2>
-          <p className="text-muted-foreground">Continue editing your work</p>
+          <h2 className="text-4xl font-black uppercase tracking-tighter mb-3">Your Recent Work</h2>
+          <div className="inline-block bg-neo-yellow border-2 border-black px-4 py-1 transform -rotate-1">
+            <p className="font-bold">Pick up where you left off</p>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {recentProjects.map((project) => (
             <Card
               key={project._id}
-              className="group cursor-pointer hover:shadow-lg transition-shadow"
+              className="border-2 border-black shadow-neo hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all cursor-pointer overflow-hidden"
               onClick={() => navigate(`/editor?project=${project._id}`)}
             >
-              <div className="aspect-video bg-muted relative overflow-hidden">
+              <div className="aspect-video bg-muted relative overflow-hidden border-b-2 border-black">
                 {project.imageUrls && project.imageUrls.length > 0 ? (
                   <div className="grid grid-cols-2 gap-1 w-full h-full p-2">
                     {project.imageUrls.slice(0, 4).map((img, idx) => (
@@ -76,7 +81,7 @@ function RecentProjects() {
                         key={idx}
                         src={img.url || ""}
                         alt=""
-                        className="w-full h-full object-cover rounded"
+                        className="w-full h-full object-cover border border-black"
                       />
                     ))}
                   </div>
@@ -87,14 +92,10 @@ function RecentProjects() {
                 )}
               </div>
               <CardContent className="pt-4">
-                <h3 className="font-semibold text-lg truncate mb-2">{project.name}</h3>
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>{project.images.length} images</span>
-                  <span className="capitalize">{project.settings.layout}</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-                  <Clock className="h-3 w-3" />
-                  {new Date(project._creationTime).toLocaleDateString()}
+                <h3 className="font-bold text-lg truncate mb-2">{project.name}</h3>
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <span className="bg-neo-pink px-2 py-0.5 border border-black">{project.images.length} images</span>
+                  <span className="bg-neo-blue px-2 py-0.5 border border-black capitalize">{project.settings.layout}</span>
                 </div>
               </CardContent>
             </Card>
@@ -109,163 +110,186 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white border-b">
+      <header className="sticky top-0 z-50 bg-white border-b-4 border-black">
         <div className="max-w-screen-xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2 bg-neo-yellow border-2 border-black px-3 py-2 shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
             <Layers className="h-6 w-6" />
-            <span className="font-bold text-xl">Image Fusion Studio</span>
+            <span className="font-black text-lg uppercase tracking-tighter">FUSION STUDIO</span>
           </Link>
           
-          <nav className="hidden md:flex items-center gap-6">
-            <a href="#features" className="text-sm font-medium hover:text-primary">Features</a>
-            <a href="#how-it-works" className="text-sm font-medium hover:text-primary">How It Works</a>
-            <a href="#pricing" className="text-sm font-medium hover:text-primary">Pricing</a>
-            <Link to="/testimonials" className="text-sm font-medium hover:text-primary">Testimonials</Link>
-            <Link to="/contact" className="text-sm font-medium hover:text-primary">Contact</Link>
+          <nav className="hidden md:flex items-center gap-3">
+            <a href="#features" className="font-bold text-sm hover:text-primary">FEATURES</a>
+            <a href="#how-it-works" className="font-bold text-sm hover:text-primary">HOW IT WORKS</a>
+            <a href="#pricing" className="font-bold text-sm hover:text-primary">PRICING</a>
+            <Link to="/testimonials" className="font-bold text-sm hover:text-primary">REVIEWS</Link>
+            <Link to="/contact" className="font-bold text-sm hover:text-primary">CONTACT</Link>
           </nav>
           
           <div className="flex items-center gap-3">
             <Authenticated>
               <AdminLink />
-              <Button asChild>
-                <Link to="/editor">Open Editor</Link>
+              <Button 
+                className="bg-black text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-bold"
+                asChild
+              >
+                <Link to="/editor">OPEN EDITOR</Link>
               </Button>
             </Authenticated>
             <Unauthenticated>
-              <SignInButton />
+              <SignInButton className="bg-black text-white border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all font-bold" />
             </Unauthenticated>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="py-20 md:py-32 bg-gradient-to-b from-primary/5 to-white">
-        <div className="max-w-screen-xl mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center space-y-8">
-            <Badge className="mb-4">Professional Image Editing Made Easy</Badge>
-            
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-              Transform Your Images with <span className="text-primary">AI-Powered</span> Fusion Studio
-            </h1>
-            
-            <p className="text-xl text-muted-foreground">
-              Merge, edit, and enhance multiple images with professional-grade tools. 
-              No design experience needed.
-            </p>
+      <section className="min-h-[85vh] flex items-center justify-center relative overflow-hidden px-4 py-20">
+        {/* Decorative elements */}
+        <div className="absolute top-20 left-10 w-48 h-48 bg-neo-purple rounded-full blur-3xl opacity-40"></div>
+        <div className="absolute bottom-20 right-10 w-64 h-64 bg-neo-green rounded-full blur-3xl opacity-30"></div>
+        <div className="absolute top-1/2 left-1/4 w-32 h-32 bg-neo-pink rounded-full blur-2xl opacity-20"></div>
+        
+        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-10">
+          <div className="inline-block bg-black text-white px-4 py-2 transform -rotate-2 border-2 border-black mb-4">
+            <span className="font-bold text-sm tracking-widest uppercase">✨ Professional Image Editing</span>
+          </div>
+          
+          <h1 className="font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-none tracking-tighter uppercase">
+            Transform Images
+            <br />
+            <span className="inline-block bg-neo-pink border-4 border-black px-4 py-2 mt-4 transform rotate-1">
+              LIKE A PRO
+            </span>
+          </h1>
+          
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white border-4 border-black p-6 shadow-neo transform hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+              <p className="text-lg md:text-xl font-medium">
+                Merge, edit & enhance multiple images with 
+                <span className="font-black bg-neo-yellow px-2 mx-1">powerful AI tools</span>
+                No design skills needed!
+              </p>
+            </div>
+          </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-              <Authenticated>
-                <Button size="lg" asChild>
-                  <Link to="/editor">
-                    Start Creating Free
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-              </Authenticated>
-              <Unauthenticated>
-                <SignInButton size="lg" />
-              </Unauthenticated>
-              <Button size="lg" variant="outline">
-                <Play className="mr-2 h-5 w-5" />
-                Watch Demo
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
+            <Authenticated>
+              <Button 
+                size="lg" 
+                className="bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
+                asChild
+              >
+                <Link to="/editor">
+                  START CREATING FREE
+                  <Zap className="ml-2 h-5 w-5" />
+                </Link>
               </Button>
-            </div>
-
-            <div className="pt-8">
-              <div className="aspect-video bg-muted rounded-lg border shadow-xl overflow-hidden">
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <ImageIcon className="h-20 w-20" />
-                </div>
-              </div>
-            </div>
+            </Authenticated>
+            <Unauthenticated>
+              <SignInButton 
+                size="lg" 
+                className="bg-neo-pink text-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
+              />
+            </Unauthenticated>
+            <Button 
+              size="lg" 
+              className="bg-white border-4 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg px-8 py-6"
+            >
+              <Play className="mr-2 h-5 w-5" />
+              WATCH DEMO
+            </Button>
           </div>
         </div>
       </section>
 
       {/* Social Proof */}
-      <section className="py-12 border-y bg-gray-50">
+      <section className="py-16 bg-neo-yellow border-y-4 border-black">
         <div className="max-w-screen-xl mx-auto px-4">
-          <p className="text-center text-sm text-muted-foreground mb-8">
-            Trusted by creators, designers, and businesses worldwide
+          <p className="text-center font-bold mb-8 uppercase tracking-wider">
+            Trusted by creators worldwide
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-items-center">
-            <div className="text-center">
-              <p className="text-3xl font-bold">10K+</p>
-              <p className="text-sm text-muted-foreground">Active Users</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
+              <p className="text-4xl font-black">10K+</p>
+              <p className="text-sm font-bold uppercase mt-1">Active Users</p>
             </div>
-            <div className="text-center">
-              <p className="text-3xl font-bold">50K+</p>
-              <p className="text-sm text-muted-foreground">Projects Created</p>
+            <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
+              <p className="text-4xl font-black">50K+</p>
+              <p className="text-sm font-bold uppercase mt-1">Projects</p>
             </div>
-            <div className="text-center">
-              <p className="text-3xl font-bold">99%</p>
-              <p className="text-sm text-muted-foreground">Satisfaction Rate</p>
+            <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
+              <p className="text-4xl font-black">99%</p>
+              <p className="text-sm font-bold uppercase mt-1">Satisfaction</p>
             </div>
-            <div className="text-center">
-              <div className="flex gap-1 justify-center mb-1">
+            <div className="text-center bg-white border-2 border-black p-4 shadow-neo">
+              <div className="flex gap-0.5 justify-center mb-2">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                 ))}
               </div>
-              <p className="text-sm text-muted-foreground">4.9/5 Rating</p>
+              <p className="text-sm font-bold uppercase">4.9/5 Rating</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Core Features */}
-      <section id="features" className="py-20">
+      <section id="features" className="py-20 bg-white">
         <div className="max-w-screen-xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Powerful Features at Your Fingertips</h2>
-            <p className="text-xl text-muted-foreground">Everything you need to create stunning image compositions</p>
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              POWERFUL FEATURES
+            </h2>
+            <p className="text-lg font-semibold bg-neo-blue border-2 border-black px-4 py-1 inline-block transform rotate-1">
+              Everything you need in one place
+            </p>
           </div>
           
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:rotate-1">
               <CardHeader>
-                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                  <Layers className="h-6 w-6 text-primary" />
+                <div className="h-14 w-14 bg-neo-pink border-2 border-black flex items-center justify-center mb-4 transform -rotate-6">
+                  <Layers className="h-7 w-7" />
                 </div>
-                <CardTitle>10+ Layout Options</CardTitle>
-                <CardDescription>
-                  Grid, collage, overlay, diagonal, circular, and more professional layouts
+                <CardTitle className="font-black uppercase">10+ Layouts</CardTitle>
+                <CardDescription className="font-medium">
+                  Grid, collage, overlay, circular, diagonal & more professional layouts
                 </CardDescription>
               </CardHeader>
             </Card>
 
-            <Card>
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:-rotate-1">
               <CardHeader>
-                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                  <Palette className="h-6 w-6 text-primary" />
+                <div className="h-14 w-14 bg-neo-blue border-2 border-black flex items-center justify-center mb-4 transform rotate-6">
+                  <Palette className="h-7 w-7" />
                 </div>
-                <CardTitle>Advanced Editing</CardTitle>
-                <CardDescription>
-                  Filters, blend modes, masks, crop, rotate, and professional image adjustments
+                <CardTitle className="font-black uppercase">Pro Editing</CardTitle>
+                <CardDescription className="font-medium">
+                  Filters, blend modes, masks, crop, rotate & professional tools
                 </CardDescription>
               </CardHeader>
             </Card>
 
-            <Card>
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:rotate-1">
               <CardHeader>
-                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                  <Wand2 className="h-6 w-6 text-primary" />
+                <div className="h-14 w-14 bg-neo-green border-2 border-black flex items-center justify-center mb-4 transform -rotate-6">
+                  <Wand2 className="h-7 w-7" />
                 </div>
-                <CardTitle>Text & Graphics</CardTitle>
-                <CardDescription>
-                  Add text layers, stickers, annotations, and drawing tools to your creations
+                <CardTitle className="font-black uppercase">Text & Stickers</CardTitle>
+                <CardDescription className="font-medium">
+                  Add text layers, emoji stickers, and drawing annotations
                 </CardDescription>
               </CardHeader>
             </Card>
 
-            <Card>
+            <Card className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all transform hover:-rotate-1">
               <CardHeader>
-                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                  <Download className="h-6 w-6 text-primary" />
+                <div className="h-14 w-14 bg-neo-yellow border-2 border-black flex items-center justify-center mb-4 transform rotate-6">
+                  <Download className="h-7 w-7" />
                 </div>
-                <CardTitle>HD Export & GIFs</CardTitle>
-                <CardDescription>
-                  Export in high quality PNG/JPEG or create animated GIFs with transition effects
+                <CardTitle className="font-black uppercase">Export & Share</CardTitle>
+                <CardDescription className="font-medium">
+                  HD quality PNG/JPEG exports, animated GIFs & social sharing
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -274,44 +298,52 @@ export default function Index() {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="py-20 bg-gray-50">
+      <section id="how-it-works" className="py-20 bg-neo-green/20">
         <div className="max-w-screen-xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
-            <p className="text-xl text-muted-foreground">Create stunning image compositions in 3 simple steps</p>
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              HOW IT WORKS
+            </h2>
+            <p className="text-lg font-semibold">Create stunning compositions in 3 simple steps</p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="h-16 w-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+            <div className="bg-white border-4 border-black p-8 shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+              <div className="h-16 w-16 bg-neo-pink text-white border-2 border-black flex items-center justify-center text-3xl font-black mx-auto mb-6 transform -rotate-6">
                 1
               </div>
-              <Upload className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-xl font-bold mb-3">Upload Your Images</h3>
-              <p className="text-muted-foreground">
-                Drag and drop up to 8 images or select from your device. Supports all common formats.
+              <div className="h-12 w-12 bg-neo-yellow border-2 border-black flex items-center justify-center mx-auto mb-4">
+                <ImageIcon className="h-6 w-6" />
+              </div>
+              <h3 className="text-xl font-black uppercase mb-3 text-center">Upload Images</h3>
+              <p className="text-center font-medium">
+                Drag & drop up to 8 images. All formats supported!
               </p>
             </div>
 
-            <div className="text-center">
-              <div className="h-16 w-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+            <div className="bg-white border-4 border-black p-8 shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+              <div className="h-16 w-16 bg-neo-blue text-white border-2 border-black flex items-center justify-center text-3xl font-black mx-auto mb-6 transform rotate-6">
                 2
               </div>
-              <Settings className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-xl font-bold mb-3">Edit & Customize</h3>
-              <p className="text-muted-foreground">
-                Choose layouts, apply filters, add text, adjust colors, and use professional editing tools.
+              <div className="h-12 w-12 bg-neo-pink border-2 border-black flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-6 w-6" />
+              </div>
+              <h3 className="text-xl font-black uppercase mb-3 text-center">Edit & Style</h3>
+              <p className="text-center font-medium">
+                Choose layouts, apply filters, add text & customize everything
               </p>
             </div>
 
-            <div className="text-center">
-              <div className="h-16 w-16 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+            <div className="bg-white border-4 border-black p-8 shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+              <div className="h-16 w-16 bg-neo-green text-white border-2 border-black flex items-center justify-center text-3xl font-black mx-auto mb-6 transform -rotate-6">
                 3
               </div>
-              <Download className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-xl font-bold mb-3">Export & Share</h3>
-              <p className="text-muted-foreground">
-                Download in high quality or share directly to social media. Create GIFs and animations too!
+              <div className="h-12 w-12 bg-neo-blue border-2 border-black flex items-center justify-center mx-auto mb-4">
+                <Download className="h-6 w-6" />
+              </div>
+              <h3 className="text-xl font-black uppercase mb-3 text-center">Export & Share</h3>
+              <p className="text-center font-medium">
+                Download HD images or create GIFs. Share anywhere!
               </p>
             </div>
           </div>
@@ -319,43 +351,45 @@ export default function Index() {
       </section>
 
       {/* Benefits */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="max-w-screen-xl mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Why Choose Image Fusion Studio?</h2>
+            <div className="order-2 md:order-1">
+              <h2 className="text-4xl font-black uppercase tracking-tighter mb-8">
+                WHY CHOOSE US?
+              </h2>
               <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
+                <li className="flex items-start gap-3 bg-neo-yellow/20 border-2 border-black p-4">
+                  <CheckCircle2 className="h-6 w-6 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Save Hours Weekly</p>
-                    <p className="text-muted-foreground">Automate image merging that used to take hours in Photoshop</p>
+                    <p className="font-black uppercase">Save Hours Weekly</p>
+                    <p className="font-medium text-sm">Automate tasks that used to take hours in Photoshop</p>
                   </div>
                 </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
+                <li className="flex items-start gap-3 bg-neo-pink/20 border-2 border-black p-4">
+                  <CheckCircle2 className="h-6 w-6 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Professional Results</p>
-                    <p className="text-muted-foreground">Studio-quality outputs without expensive software or training</p>
+                    <p className="font-black uppercase">Professional Quality</p>
+                    <p className="font-medium text-sm">Studio-quality results without expensive software</p>
                   </div>
                 </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
+                <li className="flex items-start gap-3 bg-neo-blue/20 border-2 border-black p-4">
+                  <CheckCircle2 className="h-6 w-6 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Boost Productivity</p>
-                    <p className="text-muted-foreground">Create multiple variations in minutes, not hours</p>
+                    <p className="font-black uppercase">Boost Productivity</p>
+                    <p className="font-medium text-sm">Create multiple variations in minutes, not hours</p>
                   </div>
                 </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
+                <li className="flex items-start gap-3 bg-neo-green/20 border-2 border-black p-4">
+                  <CheckCircle2 className="h-6 w-6 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Always Accessible</p>
-                    <p className="text-muted-foreground">Cloud-based editor works anywhere, anytime, on any device</p>
+                    <p className="font-black uppercase">Cloud-Based</p>
+                    <p className="font-medium text-sm">Access anywhere, anytime, on any device</p>
                   </div>
                 </li>
               </ul>
             </div>
-            <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
+            <div className="order-1 md:order-2 aspect-square bg-gradient-to-br from-neo-pink/20 via-neo-blue/20 to-neo-yellow/20 border-4 border-black flex items-center justify-center shadow-neo">
               <ImageIcon className="h-32 w-32 text-muted-foreground" />
             </div>
           </div>
@@ -363,277 +397,34 @@ export default function Index() {
       </section>
 
       {/* Use Cases */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-20 bg-neo-purple/10">
         <div className="max-w-screen-xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Perfect For</h2>
-            <p className="text-xl text-muted-foreground">Designed for creators, businesses, and professionals</p>
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              PERFECT FOR
+            </h2>
+            <p className="text-lg font-semibold">Designed for creators & professionals</p>
           </div>
           
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card>
-              <CardHeader>
-                <Globe className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>Social Media Managers</CardTitle>
-                <CardDescription>
-                  Create eye-catching posts, stories, and ads for Instagram, Facebook, and more
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Briefcase className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>Marketing Agencies</CardTitle>
-                <CardDescription>
-                  Deliver stunning visuals for client campaigns and presentations faster
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Users className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>Content Creators</CardTitle>
-                <CardDescription>
-                  Design thumbnails, banners, and promotional graphics for your content
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <TrendingUp className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>E-commerce Stores</CardTitle>
-                <CardDescription>
-                  Showcase products with beautiful collages and comparison images
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Sparkles className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>Photographers</CardTitle>
-                <CardDescription>
-                  Create stunning portfolios and before/after comparisons quickly
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Zap className="h-8 w-8 text-primary mb-3" />
-                <CardTitle>Small Businesses</CardTitle>
-                <CardDescription>
-                  Design professional marketing materials without hiring a designer
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="py-20">
-        <div className="max-w-screen-xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
-            <p className="text-xl text-muted-foreground">Choose the plan that fits your needs</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <Card>
-              <CardHeader>
-                <CardTitle>Free</CardTitle>
-                <CardDescription>Perfect for trying out</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$0</span>
-                  <span className="text-muted-foreground">/month</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">5 exports per month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">All basic features</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Up to 4 images</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Standard quality</span>
-                  </li>
-                </ul>
-              </CardContent>
-              <CardFooter>
-                <Unauthenticated>
-                  <SignInButton className="w-full" />
-                </Unauthenticated>
-                <Authenticated>
-                  <Button className="w-full" variant="outline" disabled>Current Plan</Button>
-                </Authenticated>
-              </CardFooter>
-            </Card>
-
-            <Card className="border-primary shadow-lg scale-105">
-              <CardHeader>
-                <Badge className="w-fit mb-2">Most Popular</Badge>
-                <CardTitle>Pro</CardTitle>
-                <CardDescription>For serious creators</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$19</span>
-                  <span className="text-muted-foreground">/month</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Unlimited exports</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">All advanced features</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Up to 8 images</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">HD quality exports</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">GIF animations</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Priority support</span>
-                  </li>
-                </ul>
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full">Upgrade to Pro</Button>
-              </CardFooter>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Business</CardTitle>
-                <CardDescription>For teams & agencies</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$49</span>
-                  <span className="text-muted-foreground">/month</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Everything in Pro</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">5 team members</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Brand customization</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">API access</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span className="text-sm">Dedicated support</span>
-                  </li>
-                </ul>
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full" variant="outline">Contact Sales</Button>
-              </CardFooter>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-screen-xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">What Our Users Say</h2>
-            <p className="text-xl text-muted-foreground">Join thousands of happy creators</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card>
-              <CardHeader>
-                <div className="flex gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <CardDescription className="text-base">
-                  "This tool has saved me countless hours! I used to spend 2-3 hours in Photoshop creating collages. Now it takes 10 minutes."
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="font-semibold">Sarah Johnson</p>
-                <p className="text-sm text-muted-foreground">Social Media Manager</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <CardDescription className="text-base">
-                  "The best image fusion tool I've used. Professional results without the learning curve. My clients love the quality!"
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="font-semibold">Michael Chen</p>
-                <p className="text-sm text-muted-foreground">Freelance Designer</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <CardDescription className="text-base">
-                  "Perfect for our e-commerce store. We create beautiful product collages in minutes. Highly recommend!"
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="font-semibold">Emily Rodriguez</p>
-                <p className="text-sm text-muted-foreground">Store Owner</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="text-center mt-8">
-            <Button variant="outline" asChild>
-              <Link to="/testimonials">
-                <MessageSquare className="mr-2 h-4 w-4" />
-                Read More Reviews
-              </Link>
-            </Button>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { icon: Globe, title: "Social Media Managers", desc: "Create posts, stories & ads for all platforms", color: "neo-pink" },
+              { icon: Briefcase, title: "Marketing Agencies", desc: "Deliver stunning visuals for campaigns faster", color: "neo-blue" },
+              { icon: Users, title: "Content Creators", desc: "Design thumbnails & promotional graphics", color: "neo-yellow" },
+              { icon: TrendingUp, title: "E-commerce Stores", desc: "Beautiful product collages & comparisons", color: "neo-green" },
+              { icon: Sparkles, title: "Photographers", desc: "Create portfolios & before/after shots", color: "neo-purple" },
+              { icon: Zap, title: "Small Businesses", desc: "Professional marketing materials easily", color: "neo-pink" },
+            ].map((item, idx) => (
+              <Card key={idx} className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+                <CardHeader>
+                  <div className={`h-12 w-12 bg-${item.color} border-2 border-black flex items-center justify-center mb-3`}>
+                    <item.icon className="h-6 w-6" />
+                  </div>
+                  <CardTitle className="font-black text-lg uppercase">{item.title}</CardTitle>
+                  <CardDescription className="font-medium">{item.desc}</CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
@@ -643,172 +434,254 @@ export default function Index() {
         <RecentProjects />
       </Authenticated>
 
-      {/* FAQ */}
-      <section className="py-20">
-        <div className="max-w-3xl mx-auto px-4">
+      {/* Pricing */}
+      <section id="pricing" className="py-20 bg-white">
+        <div className="max-w-screen-xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
-            <p className="text-xl text-muted-foreground">Everything you need to know</p>
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              SIMPLE PRICING
+            </h2>
+            <p className="text-lg font-semibold bg-neo-yellow border-2 border-black px-4 py-1 inline-block">
+              Choose what works for you
+            </p>
           </div>
           
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="item-1">
-              <AccordionTrigger>Do I need design skills to use Image Fusion Studio?</AccordionTrigger>
-              <AccordionContent>
-                Not at all! Our intuitive interface is designed for everyone. Simply upload your images, 
-                choose a layout, and customize to your liking. We provide templates and presets to get you started quickly.
-              </AccordionContent>
-            </AccordionItem>
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <Card className="border-2 border-black shadow-neo">
+              <CardHeader>
+                <CardTitle className="font-black uppercase">Free</CardTitle>
+                <CardDescription>Perfect for trying out</CardDescription>
+                <div className="mt-4">
+                  <span className="text-5xl font-black">$0</span>
+                  <span className="font-bold">/month</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3">
+                  {["5 exports/month", "Basic features", "Up to 4 images", "Standard quality"].map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span className="text-sm font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <CardFooter>
+                <Unauthenticated>
+                  <SignInButton className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all" />
+                </Unauthenticated>
+                <Authenticated>
+                  <Button className="w-full" variant="outline" disabled>Current Plan</Button>
+                </Authenticated>
+              </CardFooter>
+            </Card>
 
-            <AccordionItem value="item-2">
-              <AccordionTrigger>Can I cancel my subscription anytime?</AccordionTrigger>
-              <AccordionContent>
-                Yes! You can cancel your subscription at any time with no questions asked. You'll continue 
-                to have access until the end of your billing period.
-              </AccordionContent>
-            </AccordionItem>
+            <Card className="border-4 border-black shadow-neo-hover scale-105 bg-neo-pink/10">
+              <CardHeader>
+                <div className="bg-neo-pink border-2 border-black px-3 py-1 w-fit mb-2 transform -rotate-2">
+                  <span className="font-black text-sm uppercase">Most Popular</span>
+                </div>
+                <CardTitle className="font-black uppercase">Pro</CardTitle>
+                <CardDescription>For serious creators</CardDescription>
+                <div className="mt-4">
+                  <span className="text-5xl font-black">$19</span>
+                  <span className="font-bold">/month</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3">
+                  {["Unlimited exports", "All features", "Up to 8 images", "HD quality", "GIF animations", "Priority support"].map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span className="text-sm font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full bg-neo-pink text-white border-2 border-black shadow-neo hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold">
+                  UPGRADE NOW
+                </Button>
+              </CardFooter>
+            </Card>
 
-            <AccordionItem value="item-3">
-              <AccordionTrigger>What image formats do you support?</AccordionTrigger>
-              <AccordionContent>
-                We support all common image formats including JPG, PNG, WebP, and more. You can export 
-                your final creations in PNG or JPEG, and even create animated GIFs.
-              </AccordionContent>
-            </AccordionItem>
+            <Card className="border-2 border-black shadow-neo">
+              <CardHeader>
+                <CardTitle className="font-black uppercase">Business</CardTitle>
+                <CardDescription>For teams & agencies</CardDescription>
+                <div className="mt-4">
+                  <span className="text-5xl font-black">$49</span>
+                  <span className="font-bold">/month</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3">
+                  {["Everything in Pro", "5 team members", "Brand customization", "API access", "Dedicated support"].map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span className="text-sm font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full border-2 border-black shadow-neo-sm hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold" variant="outline">
+                  CONTACT SALES
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
+      </section>
 
-            <AccordionItem value="item-4">
-              <AccordionTrigger>Is there a limit on image size?</AccordionTrigger>
-              <AccordionContent>
-                Free users can upload images up to 10MB each. Pro and Business users can upload images 
-                up to 50MB each. The editor handles high-resolution images with ease.
-              </AccordionContent>
-            </AccordionItem>
+      {/* Testimonials */}
+      <section className="py-20 bg-neo-blue/10">
+        <div className="max-w-screen-xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+              WHAT USERS SAY
+            </h2>
+            <p className="text-lg font-semibold">Join thousands of happy creators</p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { name: "Sarah Johnson", role: "Social Media Manager", text: "Saved me countless hours! Used to spend 2-3 hours in Photoshop. Now 10 minutes!" },
+              { name: "Michael Chen", role: "Freelance Designer", text: "Best tool I've used. Professional results without the learning curve!" },
+              { name: "Emily Rodriguez", role: "Store Owner", text: "Perfect for our e-commerce. Beautiful collages in minutes!" },
+            ].map((testimonial, idx) => (
+              <Card key={idx} className="border-2 border-black shadow-neo hover:shadow-neo-hover hover:-translate-y-1 transition-all">
+                <CardHeader>
+                  <div className="flex gap-0.5 mb-3">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <CardDescription className="text-base font-medium">
+                    "{testimonial.text}"
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="font-black">{testimonial.name}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{testimonial.role}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <AccordionItem value="item-5">
-              <AccordionTrigger>Do you offer customer support?</AccordionTrigger>
-              <AccordionContent>
-                Yes! Free users get community support, Pro users get priority email support (24-48 hour response), 
-                and Business users get dedicated support with same-day responses.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-6">
-              <AccordionTrigger>Can I use the images I create commercially?</AccordionTrigger>
-              <AccordionContent>
-                Absolutely! You own all the images you create with Image Fusion Studio. You're free to 
-                use them for personal or commercial projects without any restrictions.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-7">
-              <AccordionTrigger>Is my data secure?</AccordionTrigger>
-              <AccordionContent>
-                Yes, we take security seriously. All uploads are encrypted, and we never share your images 
-                with third parties. Your projects are private and only accessible to you.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-8">
-              <AccordionTrigger>Do you offer refunds?</AccordionTrigger>
-              <AccordionContent>
-                We offer a 14-day money-back guarantee on all paid plans. If you're not satisfied, 
-                contact us within 14 days of your purchase for a full refund.
-              </AccordionContent>
-            </AccordionItem>
+      {/* FAQ */}
+      <section className="py-20 bg-white">
+        <div className="max-w-3xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-black uppercase tracking-tighter mb-4">
+              FAQ
+            </h2>
+            <p className="text-lg font-semibold">Everything you need to know</p>
+          </div>
+          
+          <Accordion type="single" collapsible className="space-y-4">
+            {[
+              { q: "Do I need design skills?", a: "Not at all! Our intuitive interface is designed for everyone. Upload, choose a layout, and customize." },
+              { q: "Can I cancel anytime?", a: "Yes! Cancel your subscription at any time with no questions asked." },
+              { q: "What formats are supported?", a: "We support JPG, PNG, WebP and more. Export in PNG or JPEG, plus animated GIFs!" },
+              { q: "Do you offer refunds?", a: "Yes! We offer a 14-day money-back guarantee on all paid plans." },
+            ].map((item, idx) => (
+              <AccordionItem key={idx} value={`item-${idx}`} className="border-2 border-black shadow-neo-sm">
+                <AccordionTrigger className="px-4 font-bold hover:no-underline">{item.q}</AccordionTrigger>
+                <AccordionContent className="px-4 pb-4 font-medium">{item.a}</AccordionContent>
+              </AccordionItem>
+            ))}
           </Accordion>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 bg-primary text-primary-foreground">
+      <section className="py-20 bg-black text-white">
         <div className="max-w-4xl mx-auto px-4 text-center space-y-8">
-          <h2 className="text-3xl md:text-5xl font-bold">Ready to Transform Your Images?</h2>
-          <p className="text-xl opacity-90">
-            Join thousands of creators who are already making stunning image compositions
+          <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter">
+            READY TO START?
+          </h2>
+          <p className="text-xl font-medium">
+            Join thousands creating stunning image compositions today
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Authenticated>
-              <Button size="lg" variant="secondary" asChild>
+              <Button 
+                size="lg" 
+                className="bg-neo-yellow text-black border-4 border-white shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg"
+                asChild
+              >
                 <Link to="/editor">
-                  Start Creating Now
+                  START CREATING NOW
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </Authenticated>
             <Unauthenticated>
-              <SignInButton size="lg" variant="secondary" />
+              <SignInButton 
+                size="lg" 
+                className="bg-neo-yellow text-black border-4 border-white shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg"
+              />
             </Unauthenticated>
-            <Button size="lg" variant="secondary">
+            <Button 
+              size="lg" 
+              variant="secondary"
+              className="border-4 border-white shadow-neo hover:shadow-neo-hover hover:-translate-y-2 transition-all font-black text-lg"
+            >
               <Mail className="mr-2 h-5 w-5" />
-              Contact Sales
+              CONTACT US
             </Button>
           </div>
-          <p className="text-sm opacity-75">No credit card required • Free plan available forever</p>
+          <p className="text-sm opacity-75 font-medium">No credit card required • Free forever plan</p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-50 border-t py-12">
+      <footer className="bg-white border-t-4 border-black py-12">
         <div className="max-w-screen-xl mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Layers className="h-6 w-6" />
-                <span className="font-bold text-lg">Image Fusion Studio</span>
+              <div className="flex items-center gap-2 mb-4 bg-neo-yellow border-2 border-black px-3 py-2 w-fit">
+                <Layers className="h-5 w-5" />
+                <span className="font-black uppercase">FUSION</span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Professional image merging and editing made easy for everyone.
+              <p className="text-sm font-medium">
+                Professional image merging made easy
               </p>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-4">Product</h3>
+              <h3 className="font-black uppercase mb-4">Product</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#features" className="text-muted-foreground hover:text-foreground">Features</a></li>
-                <li><a href="#pricing" className="text-muted-foreground hover:text-foreground">Pricing</a></li>
-                <li><Link to="/testimonials" className="text-muted-foreground hover:text-foreground">Testimonials</Link></li>
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Updates</a></li>
+                <li><a href="#features" className="font-medium hover:underline">Features</a></li>
+                <li><a href="#pricing" className="font-medium hover:underline">Pricing</a></li>
+                <li><Link to="/testimonials" className="font-medium hover:underline">Reviews</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-4">Company</h3>
+              <h3 className="font-black uppercase mb-4">Company</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">About</a></li>
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Blog</a></li>
-                <li><Link to="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link></li>
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Careers</a></li>
+                <li><a href="#" className="font-medium hover:underline">About</a></li>
+                <li><Link to="/contact" className="font-medium hover:underline">Contact</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-4">Legal</h3>
+              <h3 className="font-black uppercase mb-4">Legal</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Privacy Policy</a></li>
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Terms of Service</a></li>
-                <li><a href="#" className="text-muted-foreground hover:text-foreground">Cookie Policy</a></li>
+                <li><a href="#" className="font-medium hover:underline">Privacy</a></li>
+                <li><a href="#" className="font-medium hover:underline">Terms</a></li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
+          <div className="border-t-2 border-black pt-8 text-center">
+            <p className="text-sm font-medium">
               &copy; {new Date().getFullYear()} Image Fusion Studio. All rights reserved.
             </p>
-            <div className="flex items-center gap-4">
-              <a href="#" className="text-muted-foreground hover:text-foreground">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground">
-                <Linkedin className="h-5 w-5" />
-              </a>
-            </div>
           </div>
         </div>
       </footer>
